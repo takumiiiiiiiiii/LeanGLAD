@@ -54,6 +54,7 @@ add_executable(OpenGLTest
     Collision/AABB.cpp
     StageSelecter.cpp
     VideoTexture.cpp
+    IrisTransition.cpp
 )
 target_include_directories(OpenGLTest PRIVATE
     external/glfw/glfw-3.4/include

@@ -18,6 +18,7 @@
 #include "Entity/Object.h"
 #include "StageSelecter.h"
 #include "VideoTexture.h"
+#include "IrisTransition.h"
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void scroll_callback(GLFWwindow* window, double xpos, double ypos);
 
@@ -40,7 +41,7 @@ class Game{
     GameState state;
     GameState previousState = GameState::Title; // 前フレームの状態を保持
     Player player;
-    glm::vec3 playerStartPos = glm::vec3{0.0,2.0,0.0};
+    glm::vec3 playerStartPos = glm::vec3{0.0,0.51f,0.0};
     Camera camera;
     Shader shader;
     BlockWorld blockWorld;
@@ -68,6 +69,8 @@ class Game{
     CollisionMesh collisionmesh;
     //ビデオ
     VideoTexture videoTexture;
+    //アイリスイン
+    IrisTransition irisTransition;
 
     Game();
     void Initialize();
@@ -81,4 +84,5 @@ class Game{
 
     private:
     bool isGoal;
+    bool isGoalPrev;
 };

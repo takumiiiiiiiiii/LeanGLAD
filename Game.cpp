@@ -70,12 +70,13 @@ void Game::Initialize()
     videoTexture.setFlipVertical(true);   // 上下反転(映像が逆さまに映る場合)
     videoTexture.setLooping(true); // 終端でループ再生
     isGoal = false;
+    isGoalPrev = false;
     // ★ アルファブレンディングを有効化
     glEnable(GL_BLEND);
     // 重なり合った際の色の計算方法を指定 (前景色のAlpha値で合成)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    player.SetPosition(glm::vec3{0.0,2.0,0.0});
+    player.SetPosition(glm::vec3{0.0,0.01f,0.0});
 
     // //シェーダーの作成
     // shader = Shader("../Shaders/VertexShader.SHADER", "../Shaders/FragmentShader.SHADER");
@@ -112,6 +113,7 @@ void Game::Update(float dt){
             blockWorld.LoadCubeStateFromFile(currentStageName);
             player.SetPosition(playerStartPos);
             isGoal = false;
+            irisTransition.Start(true,1);
         }
         // 他の状態への遷移時処理もここに書ける
         // if (state == GameState::Title) OnEnterTitle();
@@ -222,6 +224,8 @@ void Game::UpdateStageSelect(float dt){
 }
 
 void Game::UpdatePlaying(float dt){
+
+
     if(Input::IsKeyJustPressed(GLFW_KEY_E)){
         state = GameState::Editor;
     }
@@ -242,7 +246,6 @@ void Game::UpdatePlaying(float dt){
     glClearColor(101.0f/255.0f, 187.0f/255.0, 233.0f/255.0, 1.0f);
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    //色を変更
 
     if(isBlocksSlect){
         if(!isBlocksSlectPrev){
@@ -303,10 +306,10 @@ void Game::UpdatePlaying(float dt){
     player.Draw(shader);
     player.TrunBlock(isBlocksSlect,blockWorld,dt);
 
-    // //地形の描画
-    // shader.setInt("texture1",0);
-    
     blockWorld.DrawAll(shader,dt);
+
+    irisTransition.Update(dt);
+    irisTransition.Draw(framebufferWidth,framebufferHeight);
     ObjectEvent event = blockWorld.CheckPlayerEnter(player.getAABB());
     if(event == ObjectEvent::GoalReached){
         isGoal = true;
@@ -322,14 +325,26 @@ void Game::UpdatePlaying(float dt){
         
         player.SetPosition(playerStartPos);
     }
-    
-    if(isGoal){
+
+    if(isGoal&&!isGoalPrev){
+        irisTransition.Start(false,1);
+    }
+    if(isGoal&&!irisTransition.IsPlaying()){
         if(stageSelector.SetSelectedStageIndex(stageSelector.GetSelectedStageIndex()+1)){
             ReroadStage();
         }else{
             state = GameState::Title;
         }
     }
+    
+    // if(isGoal){
+    //     if(stageSelector.SetSelectedStageIndex(stageSelector.GetSelectedStageIndex()+1)){
+    //         ReroadStage();
+    //     }else{
+    //         state = GameState::Title;
+    //     }
+    // }
+    isGoalPrev = isGoal;
 }
 
 
@@ -382,6 +397,7 @@ void Game::FixcedUpdate(float delta_Time){
 
 
 void Game::ReroadStage(){
+    irisTransition.Start(true,1);
     blockWorld.DeleteAllBlocks(); // すべてのブロックを削除
     collisionmesh.removeTrianglesEverything(); // コリジョンメッシュもクリア
     blockWorld.SetBlockTextures(blockTextures);
@@ -389,4 +405,5 @@ void Game::ReroadStage(){
     blockWorld.LoadCubeStateFromFile(currentStageName);
     player.SetPosition(playerStartPos);
     isGoal = false;
+    isGoalPrev = false;
 }
