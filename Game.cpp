@@ -302,14 +302,13 @@ void Game::UpdatePlaying(float dt){
         player.MoveWithCameraOrientation(camera,dt);
         player.JumpInput();
     }
-
+    //描画
     player.Draw(shader);
     player.TrunBlock(isBlocksSlect,blockWorld,dt);
 
     blockWorld.DrawAll(shader,dt);
 
-    irisTransition.Update(dt);
-    irisTransition.Draw(framebufferWidth,framebufferHeight);
+
     ObjectEvent event = blockWorld.CheckPlayerEnter(player.getAABB());
     if(event == ObjectEvent::GoalReached){
         isGoal = true;
@@ -321,10 +320,14 @@ void Game::UpdatePlaying(float dt){
     shader.setMat4("projection", projection);
     shader.setMat4("view",view);
 
+    irisTransition.Update(dt);
+    irisTransition.Draw(framebufferWidth,framebufferHeight);
+
     if(player.GetPosition().y<-10.0f){
         
         player.SetPosition(playerStartPos);
     }
+
 
     if(isGoal&&!isGoalPrev){
         irisTransition.Start(false,1);
