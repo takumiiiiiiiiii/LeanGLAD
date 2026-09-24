@@ -9,7 +9,7 @@ class Shader;
 class Plane : public Object
 {
 public:
-    explicit Plane(float size = 10.0f, const Transform& initialTransform = Transform());
+    explicit Plane(float size = 10.0f, const Transform& initialTransform = Transform(), GLuint textureID = 0);
     ~Plane();
     // コピーを禁止して二重解放を防ぐ
     Plane(const Plane&) = delete;

@@ -30,7 +30,7 @@ VideoTexture& VideoTexture::operator=(VideoTexture&& other) noexcept {
     }
     return *this;
 }
-
+//ファイルをロードし、テクスチャを生成する
 bool VideoTexture::load(const std::string& path) {
     release(); // 既存のリソースがあれば先に解放
 

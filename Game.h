@@ -20,6 +20,7 @@
 #include "VideoTexture.h"
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void scroll_callback(GLFWwindow* window, double xpos, double ypos);
+
 enum class GameState
 {
     Title,
@@ -46,7 +47,10 @@ class Game{
     //画像のミックス具合
     float mix;
     //テクスチャ
+    BlockTextures blockTextures;
     std::unique_ptr<Texture> cubeTexture;
+    std::unique_ptr<Texture> goalTexture;
+    std::unique_ptr<Texture> planeTexture;
     std::unique_ptr<Texture> wallTexture;
     std::unique_ptr<Texture> logoTexture;
     

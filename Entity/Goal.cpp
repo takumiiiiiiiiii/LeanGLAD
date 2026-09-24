@@ -5,6 +5,7 @@ Goal::Goal(float input_size, GLuint textureID)
 goalSize(input_size)
 
 {
+    setTexture(textureID);
 }
 
 void Goal::Update(float deltaTime){
@@ -14,7 +15,11 @@ void Goal::Update(float deltaTime){
 }
 bool Goal::CheckPlayerEnter(const AABB& playerAABB){
     return aabb.Intersects(playerAABB);
-};
+}
+
+void Goal::setTexture(GLuint input_textureID){
+    cube.SetTexture(input_textureID);
+}
 
 
 

@@ -83,8 +83,16 @@ void Game::Initialize()
     cubeTexture = std::make_unique<Texture>("../Textures/NormalBox.png");
     wallTexture = std::make_unique<Texture>("../Textures/wall.png");
     logoTexture = std::make_unique<Texture>("../Textures/title.png");
-
-    blockWorld.SetCubeTextures(cubeTexture->GetID(),wallTexture->GetID());
+    goalTexture = std::make_unique<Texture>("../Textures/goal.png");
+    planeTexture = std::make_unique<Texture>("../Textures/plane.png");
+    blockTextures = BlockTextures{
+        cubeTexture->GetID(),
+        wallTexture->GetID(),
+        goalTexture->GetID(),
+        planeTexture->GetID(),
+        cubeTexture->GetID()
+    };
+    blockWorld.SetBlockTextures(blockTextures);
     shader.use();
     shader.setInt("texture1",0);
     shader.setInt("texture2",1);
@@ -100,7 +108,7 @@ void Game::Update(float dt){
         if (state == GameState::Playing) {
             blockWorld.DeleteAllBlocks(); // すべてのブロックを削除
             collisionmesh.removeTrianglesEverything(); // コリジョンメッシュもクリア
-            blockWorld.SetCubeTextures(cubeTexture->GetID(),wallTexture->GetID());
+            blockWorld.SetBlockTextures(blockTextures);
             blockWorld.LoadCubeStateFromFile(currentStageName);
             player.SetPosition(playerStartPos);
             isGoal = false;
@@ -295,8 +303,8 @@ void Game::UpdatePlaying(float dt){
     player.Draw(shader);
     player.TrunBlock(isBlocksSlect,blockWorld,dt);
 
-    //地形の描画
-    shader.setInt("texture1",0);
+    // //地形の描画
+    // shader.setInt("texture1",0);
     
     blockWorld.DrawAll(shader,dt);
     ObjectEvent event = blockWorld.CheckPlayerEnter(player.getAABB());
@@ -376,7 +384,7 @@ void Game::FixcedUpdate(float delta_Time){
 void Game::ReroadStage(){
     blockWorld.DeleteAllBlocks(); // すべてのブロックを削除
     collisionmesh.removeTrianglesEverything(); // コリジョンメッシュもクリア
-    blockWorld.SetCubeTextures(cubeTexture->GetID(),wallTexture->GetID());
+    blockWorld.SetBlockTextures(blockTextures);
     currentStageName = stageSelector.GetSelectedStageNameAndPath();
     blockWorld.LoadCubeStateFromFile(currentStageName);
     player.SetPosition(playerStartPos);

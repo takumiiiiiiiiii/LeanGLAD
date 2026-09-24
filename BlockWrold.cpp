@@ -9,12 +9,11 @@ BlockWorld::BlockWorld(CollisionMesh& collisionMesh, float cubeSize)
     
 }
 
-void BlockWorld::SetCubeTextures(GLuint cubeTexture, GLuint wallTexture)
-{
-    this->cubeTexture = cubeTexture;
-    this->wallTexture = wallTexture;
-}
 
+
+void BlockWorld::SetBlockTextures(const BlockTextures& inputTextures){
+    textures = inputTextures;
+}
  //ワールド座標をせる座標に
 glm::vec3 BlockWorld::SnapToGrid(const glm::vec3& worldPos)const{
     glm::vec3 cellPos;
@@ -403,7 +402,7 @@ void BlockWorld::SetObj(
     std::unique_ptr<Object> newObject;
     if (objectType == "Cube") {
         auto cube = std::make_unique<Cube>(
-            1.0, cubeTexture);
+            1.0, textures.cube);
 
         cube->SetTranformPosition(worldPos);
         cube->GetTransform().SetScale(objectSize);
@@ -414,7 +413,7 @@ void BlockWorld::SetObj(
     else if (objectType == "Wall" ||
                 objectType == "wall") {
         auto wall = std::make_unique<Cube>(
-            1.0, wallTexture);
+            1.0, textures.wall);
 
         wall->SetTranformPosition(worldPos);
         wall->GetTransform().SetScale(objectSize);
@@ -424,14 +423,14 @@ void BlockWorld::SetObj(
     }
     else if (objectType == "Plane") {
         auto plane = std::make_unique<Plane>(
-            1.0);
+            1.0,Transform(),textures.ground);
         plane->GetTransform().SetPosition(worldPos);
         plane->GetTransform().SetScale(objectSize);
         plane->RegisterCollision(collisionMesh);
         newObject = std::move(plane);
     }
     else if(objectType == "Goal"){
-        auto GoalObj = std::make_unique<Goal>(1.0, cubeTexture); 
+        auto GoalObj = std::make_unique<Goal>(1.0, textures.goal); 
         GoalObj->GetTransform().SetPosition(worldPos);
         GoalObj->GetTransform().SetScale(objectSize);
         newObject = std::move(GoalObj);

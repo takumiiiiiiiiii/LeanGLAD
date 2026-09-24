@@ -2,7 +2,7 @@
 #include "../Shader.h"
 #include <iostream>
 
-Plane::Plane(float size, const Transform& initialTransform)
+Plane::Plane(float size, const Transform& initialTransform, GLuint textureID)
     : Object(initialTransform)
 {
     float s = size * 0.5f;
@@ -71,6 +71,8 @@ Plane::Plane(float size, const Transform& initialTransform)
     glEnableVertexAttribArray(2);
 
     glBindVertexArray(0);
+
+    SetTexture(textureID);
 }
 
 Plane::~Plane()
@@ -78,6 +80,13 @@ Plane::~Plane()
     glDeleteVertexArrays(1, &VAO);
     glDeleteBuffers(1, &VBO);
     glDeleteBuffers(1, &EBO);
+}
+
+void Plane::SetTexture(GLuint textureID)
+{
+    this->textureID = textureID;
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, textureID);
 }
 
 void Plane::Draw(Shader& shader)
@@ -92,12 +101,6 @@ void Plane::Draw(Shader& shader)
     glBindVertexArray(0);
 }
 
-void Plane::SetTexture(GLuint textureID)
-{
-    this->textureID = textureID;
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, textureID);
-}
 
 void Plane::RegisterCollision(CollisionMesh& collision) const
 {

@@ -12,6 +12,7 @@ class Goal : public Object{
         void Update(float deltaTime) override;
         void Draw(Shader& shader) override;
         ObjectEvent OnPlayerEnter()override;
+        void setTexture(GLuint input_textureID);
         bool CheckPlayerEnter(const AABB& playerAABB) override;
     private:
     float goalSize;

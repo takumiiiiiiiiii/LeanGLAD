@@ -22,14 +22,22 @@ struct PlacedBlock {
     bool isShown;
 };
 
+struct BlockTextures
+{
+    GLuint cube = 0;
+    GLuint wall = 0;
+    GLuint goal = 0;
+    GLuint ground = 0;
+    GLuint ice = 0;
+};
+
 
 class BlockWorld
 {
 public:
     explicit BlockWorld(CollisionMesh& collisionMesh, float cubeSize = 1.0f);
 
-    void SetCubeTextures(GLuint cubeTexture, GLuint wallTexture);
-
+    void SetBlockTextures(const BlockTextures& textures);
     // worldPosにオブジェクトを配置する（objectTypeとsizeで種類とサイズを指定）
     // @param worldPos ワールド座標
     // @param objectType オブジェクト種類（"Cube"、"Plane"など）
@@ -41,7 +49,6 @@ public:
         const glm::vec3& objectSize = {1.0,1.0,1.0},
         bool isShown = true
     );
-
 
     void DrawAll(Shader& shader,float deltaTime);
     ObjectEvent CheckPlayerEnter(const AABB& playerAABB);
@@ -88,6 +95,8 @@ private:
     std::vector<PlacedBlock> blocks;
     GLuint cubeTexture = 0;
     GLuint wallTexture = 0;
+    //使用するテクスチャ
+    BlockTextures textures;
     //ファイルの列数
     int expectedColumnCount = 8; // PlacedBlockの列数: x, y, z, objectType, size, isShown
 };
