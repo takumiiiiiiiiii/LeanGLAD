@@ -13,9 +13,11 @@ set(IMGUI_DIR ${CMAKE_SOURCE_DIR}/external/imgui)
 
 if(APPLE)
     find_package(glfw3 REQUIRED)
+    find_package(OpenCV REQUIRED CONFIG)
     
 elseif(WIN32)
     add_subdirectory(external/glfw/glfw-3.4)
+    find_package(OpenCV REQUIRED)
 endif()
 
 add_executable(OpenGLTest
@@ -51,21 +53,25 @@ add_executable(OpenGLTest
     Entity/Goal.cpp
     Collision/AABB.cpp
     StageSelecter.cpp
+    VideoTexture.cpp
 )
 target_include_directories(OpenGLTest PRIVATE
     external/glfw/glfw-3.4/include
     external/glad/include
     ${IMGUI_DIR}
     ${IMGUI_DIR}/backends
+    ${OpenCV_INCLUDE_DIRS}
 )
 if(APPLE)
     target_link_libraries(OpenGLTest PRIVATE
         glfw
+        ${OpenCV_LIBS}
         "-framework OpenGL"
     )
 elseif(WIN32)
     target_link_libraries(OpenGLTest PRIVATE
         glfw
+        ${OpenCV_LIBS}
         opengl32
     )
 endif()

@@ -17,6 +17,7 @@
 #include "Texture.h"
 #include "Entity/Object.h"
 #include "StageSelecter.h"
+#include "VideoTexture.h"
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void scroll_callback(GLFWwindow* window, double xpos, double ypos);
 enum class GameState
@@ -61,6 +62,8 @@ class Game{
     std::string currentStageName;
     //コリジョン
     CollisionMesh collisionmesh;
+    //ビデオ
+    VideoTexture videoTexture;
 
     Game();
     void Initialize();

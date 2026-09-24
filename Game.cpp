@@ -66,6 +66,9 @@ Game::Game()
 
 void Game::Initialize()
 {
+    videoTexture.load("../PlayVideo.mov");
+    videoTexture.setFlipVertical(true);   // 上下反転(映像が逆さまに映る場合)
+    videoTexture.setLooping(true); // 終端でループ再生
     isGoal = false;
     // ★ アルファブレンディングを有効化
     glEnable(GL_BLEND);
@@ -135,6 +138,7 @@ void Game::Update(float dt){
 
 
 void Game::UpdateTitle(float dt){
+    
     if(Input::IsJumpJustPressed()){
         state = GameState::StageSelect;
         
@@ -148,25 +152,41 @@ void Game::UpdateTitle(float dt){
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    Cube title(1.0,logoTexture->GetID());
+
     // テクスチャの幅と高さを取得
     float imgWidth  = static_cast<float>(logoTexture->GetWidth());
     float imgHeight = static_cast<float>(logoTexture->GetHeight())*2.0;
-
     // アスペクト比（幅 ÷ 高さ）を計算
     float aspectRatio = imgWidth / imgHeight;
 
-    // 基準となるサイズを決定（例: 高さを 2.0 に固定する場合）
-    float targetHeight = 0.9f;
-    float targetWidth  = targetHeight * aspectRatio; // 比率に合わせて幅を決定
+    glDepthMask(GL_FALSE); // 透過描画中は深度バッファへの書き込みを止める
+    //動画を描画
+    Cube movieBG(1.0,videoTexture.textureID());
+    float movieTargetHeight = 2.0f;
+    float movieTargetWidth  = movieTargetHeight * aspectRatio; // 比率に合わせて幅を決定
+    movieBG.SetScale({ movieTargetWidth, movieTargetHeight, 1.0f });
+    movieBG.SetTranformPosition({0.0,0.0,0.0});
+    movieBG.Draw(shader);
 
+    //タイトルロゴ
+    Cube title(1.0,logoTexture->GetID());
+    // 基準となるサイズを決定（例: 高さを 2.0 に固定する場合）
+    float titleTargetHeight = 0.9f;
+    float titleTargetWidth  = titleTargetHeight * aspectRatio; // 比率に合わせて幅を決定
     // スケールを設定（Z軸は平面描画のため 1.0f）
-    title.SetScale({ targetWidth, targetHeight, 1.0f });
+    title.SetScale({ titleTargetWidth,titleTargetHeight, 1.0f });
     title.SetTranformPosition({0.0,0.5,0.0});
     title.Draw(shader);
+
+    glDepthMask(GL_TRUE); // 透過描画中は深度バッファへの書き込みを止める
+  
+
+
     
     shader.setMat4("projection", 1);
     shader.setMat4("view",1);
+    videoTexture.update(dt); // FPSに合わせて内部で自動的にフレームを進める
+
 }
 
 void Game::UpdateStageSelect(float dt){
