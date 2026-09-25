@@ -16,8 +16,6 @@ Player::Player(CollisionMesh& groundCollision,const Transform& initialTransform,
 
 void Player::Update(float deltaTime)
 {
-    Jump();
-    
 }
 
 void Player::Draw(Shader& shader)
@@ -68,7 +66,6 @@ void Player::JumpInput(){
 //ジャンプ
 void Player::Jump()
 {
-    GroundHitInfo ground = CheckGroundCube();
 
     if (isCanJump)
     {
@@ -84,6 +81,7 @@ void Player::TrunBlock(bool isBlock,BlockWorld& blockWorld,float deltaTime){
 
     this->isBlock = isBlock;
     if(this->isBlock){
+        //スムージング
         constexpr float Smoothness = 40.0f;
         float alphaSize = 1.0f - std::exp(-Smoothness * deltaTime);
         float alphaPos = 1.0f - std::exp(-Smoothness * deltaTime);
@@ -103,17 +101,6 @@ void Player::TrunBlock(bool isBlock,BlockWorld& blockWorld,float deltaTime){
         size = glm::mix(size, 0.8f, alphaSize );
         cube.SetScale(glm::vec3(size,size,size));
     }
-
-    // if(Input::IsKeyJustPressed(GLFW_KEY_B)){
-    //     if(isBlock){
-    //         isBlock = false;
-    //         size = 0.8;
-    //         cube.SetScale(glm::vec3(size,size,size));
-    //     }else{
-    //         isBlock = true;
-    //     }
-        
-    // }
 }
 
 //重力
@@ -121,11 +108,23 @@ void Player::UpdateGravity(float deltaTime){
     glm::vec3 movement(0.0f);
     transform.Translate(movement*deltaTime);
 }
-
+//物理形のアップデート
 void Player::UpdatePhysics(float fixcedDeltaTime){
-      GroundHitInfo ground = CheckGroundCube();
+    GroundHitInfo ground = CheckGroundCube();
+    CeilingHitInfo court = CheckCeilingCube();
     glm::vec3 curPos = transform.GetPosition();
-    bool isFalling = kinematics.velocity.y<0;//落下中かどうか
+
+    if(court.courtyarded){
+        if(!isCourtyarded_prev){
+            kinematics.velocity.y = 0.0f;
+            curPos.y = court.point.y-size/2.0f;
+        }
+        if(kinematics.velocity.y>0.0f){
+            kinematics.velocity.y = 0.0f;
+        }
+    }
+
+    bool isFalling = kinematics.velocity.y<=0;//落下中かどうか
     //地面に接地しているかどうか
     if (ground.grounded && isFalling) {
         isJumpimg = false;
@@ -153,19 +152,20 @@ void Player::UpdatePhysics(float fixcedDeltaTime){
     //移動差分をリセット
     pendingMove = glm::vec3(0.0f); // 次フレーム用にリセット
     UpdateGravity(fixcedDeltaTime);
+    isCourtyarded_prev = court.courtyarded;
 }
-
+//ポジション
 void Player::SetPosition(const glm::vec3& pos)
 {
     transform.SetPosition(pos);
 }
 
-
+//移動速度を設定
 void Player::SetMoveSpeed(float speed)
 {
     moveSpeed = speed;
 }
-
+//ポジションを設定
 glm::vec3 Player::GetPosition() const
 {
     return transform.GetPosition();
@@ -174,23 +174,8 @@ glm::vec3 Player::GetPosition() const
 void Player::SetTexture(GLuint id){
     cube.SetTexture(id);
 }
-//地面チェック
-GroundHitInfo Player::CheckGround(){
-    glm::vec3 origin = transform.GetPosition() + glm::vec3(0.0f, rayOriginOffset-size/2.0f, 0.0f);
-    glm::vec3 dir(0.0f, -1.0f, 0.0f);
 
-    GroundHitInfo info;
-    float dist;
-    glm::vec3 normal;
-    if (groundCollision.raycast(origin, dir, dist, normal)) {
-        float distFromFeet = dist - rayOriginOffset;
-        info.grounded = distFromFeet <= groundedThreshold;
-        info.point  = origin + dir * dist; // 地面との交点
-        info.normal = normal;
-    }
-    return info;
-}
-
+//床との接触
 GroundHitInfo Player::CheckGroundCube(){
     GroundHitInfo info;
     float half = size /2.0f;
@@ -213,22 +198,19 @@ GroundHitInfo Player::CheckGroundCube(){
                 info.grounded = true;
                 info.point  = origin + dir * dist - offset; // 地面との交点
                 info.normal = normal;
-                return info; // この角の真下に地面が無い = 崖
+                return info; 
             }
         }
 
-        // float distFromFeet = dist - rayOriginOffset;
-        // if (distFromFeet > edgeCheckThreshold) {
-        //     return true; // 地面はあるが大きな落差(崖・段差)がある
-        // }
     }
     info.grounded = false;
     return info;
 }
 
-//地面とのコリジョン
-bool Player::AreAllCornersGrounded(const glm::vec3& pos) const{
-    float half = size /2.0f;
+//天井とのコリジョン
+CeilingHitInfo Player::CheckCeilingCube(){
+    CeilingHitInfo info;
+    float half = size / 2.0f;
     //四角形のため四隅からレイを飛ばす
     glm::vec3 offsets[4] = {
         { half, 0.0f,  half},
@@ -236,22 +218,26 @@ bool Player::AreAllCornersGrounded(const glm::vec3& pos) const{
         {-half, 0.0f,  half},
         {-half, 0.0f, -half}
     };
+    //移動している時壁があったら
+    //x移動のコリジョン
     for(const auto& offset : offsets){
-        glm::vec3 origin = pos + offset + glm::vec3(0.0f, rayOriginOffset - half, 0.0f);
-        glm::vec3 dir(0.0f, -1.0f, 0.0f);
-        float dist;
+        glm::vec3 origin = transform.GetPosition() + offset + glm::vec3(0.0f,half-rayOriginOffset, 0.0f);
+        glm::vec3 dir(0.0f, 1.0f, 0.0f);
+        //xがどっちの方向か
+        float dist; 
         glm::vec3 normal;
-        
-        if (!groundCollision.raycast(origin, dir, dist, normal)) {
-            return false; // この角の真下に地面が無い = 崖
-        }
-
-        float distFromFeet = dist - rayOriginOffset;
-        if (distFromFeet > edgeCheckThreshold) {
-            return false; // 地面はあるが大きな落差(崖・段差)がある
+        if (groundCollision.raycast(origin, dir, dist, normal)) {
+            float distFromFeet = dist - rayOriginOffset;
+            if(distFromFeet <= groundedThreshold){
+                info.courtyarded = true;
+                info.point  = origin + dir * dist - offset; // 地面との交点
+                info.normal = normal;
+                return info; // この角の真下に地面が無い = 崖
+            }
         }
     }
-    return true;
+    info.courtyarded = false;
+    return info;
 }
 //壁とのコリジョン
 //desiredはtransformの移動量
@@ -313,13 +299,6 @@ glm::vec3 Player::ResolveWallCollision(const glm::vec3& currentPos, const glm::v
 glm::vec3 Player::ResolveHorizontalMovement(const glm::vec3& currentPos, glm::vec3 desiredDelta) const
 {
     desiredDelta = ResolveWallCollision(currentPos, desiredDelta);
-
-    // if (!AreAllCornersGrounded(currentPos + glm::vec3(desiredDelta.x, 0.0f, 0.0f))) {
-    //     desiredDelta.x = 0.0f;
-    // }
-    // if (!AreAllCornersGrounded(currentPos + glm::vec3(0.0f, 0.0f, desiredDelta.z))) {
-    //     desiredDelta.z = 0.0f;
-    // }
 
     return desiredDelta;
 }

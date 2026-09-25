@@ -21,6 +21,11 @@ struct GroundHitInfo
     glm::vec3 point{0.0f};   // 接地点のワールド座標
     glm::vec3 normal{0.0f};  // 地面の法線
 };
+struct CeilingHitInfo{
+    bool courtyarded = false;
+    glm::vec3 point{0.0f};   // 接地点のワールド座標
+    glm::vec3 normal{0.0f};  // 地面の法線
+};
 
 class Player : public Object
 {
@@ -55,15 +60,12 @@ private:
     bool isBlock = false;
     //地面関連
 
-
-    //
-
-    bool AreAllCornersGrounded(const glm::vec3& pos) const;
     glm::vec3 ResolveWallCollision(const glm::vec3& currentPos,const glm::vec3& desiredDelta) const;
     glm::vec3 ResolveHorizontalMovement(const glm::vec3& currentPos,glm::vec3 desiredDelta) const;
-
-    GroundHitInfo CheckGround();
+    //床とのコリジョン
     GroundHitInfo CheckGroundCube();
+    //天井とのコリジョン
+    CeilingHitInfo CheckCeilingCube();
     CollisionMesh& groundCollision; // 地面のCollisionMeshへの参照
     glm::vec3 velocity{0.0f};
 
@@ -79,9 +81,12 @@ private:
     bool isCanJump = false;
     bool isJumpimg = false;
     bool isGrounded = false;
+    bool isCourtyarded = false;
+    bool isCourtyarded_prev = false;
     glm::vec3 pendingMove{0.0f};
     const float wallSkin = 0.005f;
     const float edgeCheckThreshold = 0.2f;
+    
     //サイズ
     float size = 0;
     //AABB
