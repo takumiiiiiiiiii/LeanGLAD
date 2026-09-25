@@ -309,13 +309,7 @@ void Game::UpdatePlaying(float dt){
 
     blockWorld.DrawAll(shader,dt);
 
-    //ゴールに当たったか
-    PlacedBlock* selectBlock;
-    ObjectEvent event = blockWorld.CheckPlayerEnter(player.getAABB(),&selectBlock);
-    if(event == ObjectEvent::GoalReached){
-        isGoal = true;
-        selectBlock->isShown = false;
-    }
+
 
     //カメラ反映
     projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
@@ -330,18 +324,33 @@ void Game::UpdatePlaying(float dt){
         player.SetPosition(playerStartPos);
     }
 
+    //ゴールに当たったか
+    PlacedBlock* selectBlock;
+    ObjectEvent event = blockWorld.CheckPlayerEnter(player.getAABB(),&selectBlock);
+    if(event == ObjectEvent::GoalReached){
+        isGoal = true;
+        selectBlock->isShown = false;
+    }
+
     //ゴール判定
     if(isGoal){
+        goalSequencer.Update(dt);
+        GoalAnimation();
         if(!isGoalPrev){//ゴールアニメーション開始
-            irisTransition.Start(false,1);
             player.SetTexture(goalTexture->GetID());
+            if (selectBlock) player.SetPosition(selectBlock->position);
+            goalSequencer.After(1,[this]() { goalAnimationStep++;});
+            goalSequencer.After(1,[this]() { irisTransition.Start(false,1);});
+            goalSequencer.After(1,[this]() { 
+                if(stageSelector.SetSelectedStageIndex(stageSelector.GetSelectedStageIndex()+1)){
+                    ReroadStage();
+                }else{
+                    state = GameState::Title;
+                }
+            });
         }
         if(!irisTransition.IsPlaying()){//アニメーション終了
-            if(stageSelector.SetSelectedStageIndex(stageSelector.GetSelectedStageIndex()+1)){
-                ReroadStage();
-            }else{
-                state = GameState::Title;
-            }
+
         }
     }
         
@@ -398,6 +407,7 @@ void Game::FixcedUpdate(float delta_Time){
 
 
 void Game::ReroadStage(){
+    goalSequencer.IsFinished();
     player.SetTexture(cubeTexture->GetID());
     irisTransition.Stop();
     irisTransition.Start(true,1);
@@ -408,5 +418,17 @@ void Game::ReroadStage(){
     blockWorld.LoadCubeStateFromFile(currentStageName);
     player.SetPosition(playerStartPos);
     isGoal = false;
-    isGoalPrev = false;
+    goalAnimationStep = 0;
+}
+
+void Game::GoalAnimation(){
+    switch (goalAnimationStep)
+    {
+        case 0:
+            break;
+        case 1:
+            glm::vec3 movePos = player.GetPosition()+glm::vec3{0.0,0.1,0.0};
+            player.SetPosition(movePos);
+            break;
+    }
 }

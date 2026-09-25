@@ -20,6 +20,7 @@
 #include "StageSelecter.h"
 #include "VideoTexture.h"
 #include "IrisTransition.h"
+#include "Sequencer.h"
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void scroll_callback(GLFWwindow* window, double xpos, double ypos);
 
@@ -72,6 +73,8 @@ class Game{
     VideoTexture videoTexture;
     //アイリスイン
     IrisTransition irisTransition;
+    //ゴール処理
+    Sequencer goalSequencer;
 
     Game();
     void Initialize();
@@ -82,8 +85,15 @@ class Game{
     void UpdateEditor(float dt);
     void FixcedUpdate(float dt);
     void ReroadStage();
+    void UpdateGoal(float deltaTime){
+        goalSequencer.Update(deltaTime);
+    }
+    void GoalAnimation();
+    
 
     private:
     bool isGoal;
     bool isGoalPrev;
+    //ゴールアニメーション
+    int goalAnimationStep = 0;
 };

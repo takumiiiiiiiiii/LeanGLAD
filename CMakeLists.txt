@@ -55,6 +55,7 @@ add_executable(OpenGLTest
     StageSelecter.cpp
     VideoTexture.cpp
     IrisTransition.cpp
+    Sequencer.cpp
 )
 target_include_directories(OpenGLTest PRIVATE
     external/glfw/glfw-3.4/include
