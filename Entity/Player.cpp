@@ -125,20 +125,22 @@ void Player::UpdateGravity(float deltaTime){
 void Player::UpdatePhysics(float fixcedDeltaTime){
       GroundHitInfo ground = CheckGroundCube();
     glm::vec3 curPos = transform.GetPosition();
-
+    bool isFalling = kinematics.velocity.y<0;//落下中かどうか
     //地面に接地しているかどうか
-    if (ground.grounded && kinematics.velocity.y<0) {
+    if (ground.grounded && isFalling) {
         isJumpimg = false;
         kinematics.velocity.y = 0.0f;
         kinematics.acceleration.y = 0.0f;
         curPos.y = ground.point.y + size / 2.0f;
     } else {
+        
         kinematics.acceleration.y = gravity;
     }
 
     Jump();
     kinematics.Integrate(fixcedDeltaTime);
-
+    kinematics.velocity.y = std::max(kinematics.velocity.y, -maxFallSpeed);
+    std::cout << kinematics.velocity.y <<std::endl;
     glm::vec3 resolved = ResolveHorizontalMovement(curPos, pendingMove);
     curPos.x += resolved.x;
     curPos.z += resolved.z;
