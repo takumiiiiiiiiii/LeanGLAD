@@ -41,6 +41,8 @@ public:
     bool IsPlaying() const { return m_playing; }
     bool IsFullyClosed() const { return m_scale <= 0.0f; } // 画面が完全にマスクされているか
 
+    void Stop();
+
 private:
     void SetupQuad();
     unsigned int CompileShader(const char* vertSrc, const char* fragSrc);

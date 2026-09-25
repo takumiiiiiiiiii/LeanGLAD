@@ -459,12 +459,22 @@ void BlockWorld:: DrawAll(Shader& shader,float deltaTime)
     }
 }
 
-ObjectEvent BlockWorld::CheckPlayerEnter(const AABB& playerAABB){
+ObjectEvent BlockWorld::CheckPlayerEnter(
+    const AABB& playerAABB,
+    PlacedBlock** hitBlock){
+    if (hitBlock != nullptr) {
+        *hitBlock = nullptr;
+    }
+
     for (auto& block : blocks)
     {
         if (!block.isShown) continue; // 描画フラグがfalseの場合はスキップ
         if (!block.object) continue; // objectがnullptrの場合はスキップ
         if(block.object->CheckPlayerEnter(playerAABB)){
+            if (hitBlock != nullptr) {
+                *hitBlock = &block;
+            }
+
             ObjectEvent event = block.object->OnPlayerEnter();
             if(event == ObjectEvent::GoalReached){
                 std::cout << "ゴールに到達しました！" << std::endl;

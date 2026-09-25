@@ -125,6 +125,11 @@ unsigned int IrisTransition::CompileShader(const char* vertSrc, const char* frag
 
 void IrisTransition::Start(bool isOpening, float duration, const glm::vec3& color)
 {
+    //アニメ再生を明示的にストップするまでStartで再びストップはできない
+    if (m_playing)
+    {
+        return;
+    }
     m_isOpening = isOpening;
     m_duration  = std::max(duration, 0.0001f);
     m_maskColor = color;
@@ -167,4 +172,9 @@ void IrisTransition::Draw(int screenWidth, int screenHeight)
     glBindVertexArray(0);
 
     if (depthWasEnabled) glEnable(GL_DEPTH_TEST);
+}
+
+void IrisTransition::Stop()
+{
+    m_playing = false;
 }

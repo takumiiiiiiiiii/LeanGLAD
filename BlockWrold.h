@@ -51,7 +51,9 @@ public:
     );
 
     void DrawAll(Shader& shader,float deltaTime);
-    ObjectEvent CheckPlayerEnter(const AABB& playerAABB);
+    ObjectEvent CheckPlayerEnter(
+        const AABB& playerAABB,
+        PlacedBlock** hitBlock = nullptr);
 
     //ワールド座標をセル座標に
     glm::vec3 SnapToGrid(const glm::vec3& worldPos)const;

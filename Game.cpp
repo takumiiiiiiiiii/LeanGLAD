@@ -113,6 +113,7 @@ void Game::Update(float dt){
             blockWorld.LoadCubeStateFromFile(currentStageName);
             player.SetPosition(playerStartPos);
             isGoal = false;
+            irisTransition.Stop();
             irisTransition.Start(true,1);
         }
         // 他の状態への遷移時処理もここに書ける
@@ -308,10 +309,12 @@ void Game::UpdatePlaying(float dt){
 
     blockWorld.DrawAll(shader,dt);
 
-
-    ObjectEvent event = blockWorld.CheckPlayerEnter(player.getAABB());
+    //ゴールに当たったか
+    PlacedBlock* selectBlock;
+    ObjectEvent event = blockWorld.CheckPlayerEnter(player.getAABB(),&selectBlock);
     if(event == ObjectEvent::GoalReached){
         isGoal = true;
+        selectBlock->isShown = false;
     }
 
     //カメラ反映
@@ -324,29 +327,24 @@ void Game::UpdatePlaying(float dt){
     irisTransition.Draw(framebufferWidth,framebufferHeight);
 
     if(player.GetPosition().y<-10.0f){
-        
         player.SetPosition(playerStartPos);
     }
 
-
-    if(isGoal&&!isGoalPrev){
-        irisTransition.Start(false,1);
-    }
-    if(isGoal&&!irisTransition.IsPlaying()){
-        if(stageSelector.SetSelectedStageIndex(stageSelector.GetSelectedStageIndex()+1)){
-            ReroadStage();
-        }else{
-            state = GameState::Title;
+    //ゴール判定
+    if(isGoal){
+        if(!isGoalPrev){//ゴールアニメーション開始
+            irisTransition.Start(false,1);
+            player.SetTexture(goalTexture->GetID());
+        }
+        if(!irisTransition.IsPlaying()){//アニメーション終了
+            if(stageSelector.SetSelectedStageIndex(stageSelector.GetSelectedStageIndex()+1)){
+                ReroadStage();
+            }else{
+                state = GameState::Title;
+            }
         }
     }
-    
-    // if(isGoal){
-    //     if(stageSelector.SetSelectedStageIndex(stageSelector.GetSelectedStageIndex()+1)){
-    //         ReroadStage();
-    //     }else{
-    //         state = GameState::Title;
-    //     }
-    // }
+        
     isGoalPrev = isGoal;
 }
 
@@ -400,6 +398,8 @@ void Game::FixcedUpdate(float delta_Time){
 
 
 void Game::ReroadStage(){
+    player.SetTexture(cubeTexture->GetID());
+    irisTransition.Stop();
     irisTransition.Start(true,1);
     blockWorld.DeleteAllBlocks(); // すべてのブロックを削除
     collisionmesh.removeTrianglesEverything(); // コリジョンメッシュもクリア
