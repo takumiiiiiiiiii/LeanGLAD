@@ -107,14 +107,15 @@ void Game::Initialize()
 void Game::Update(float dt){
     if (state != previousState) {
         if (state == GameState::Playing) {
-            blockWorld.DeleteAllBlocks(); // すべてのブロックを削除
-            collisionmesh.removeTrianglesEverything(); // コリジョンメッシュもクリア
-            blockWorld.SetBlockTextures(blockTextures);
-            blockWorld.LoadCubeStateFromFile(currentStageName);
-            player.SetPosition(playerStartPos);
-            isGoal = false;
-            irisTransition.Stop();
-            irisTransition.Start(true,1);
+            ReroadStage();
+            // blockWorld.DeleteAllBlocks(); // すべてのブロックを削除
+            // collisionmesh.removeTrianglesEverything(); // コリジョンメッシュもクリア
+            // blockWorld.SetBlockTextures(blockTextures);
+            // blockWorld.LoadCubeStateFromFile(currentStageName);
+            // player.SetPosition(playerStartPos);
+            // isGoal = false;
+            // irisTransition.Stop();
+            // irisTransition.Start(true,1);
         }
         // 他の状態への遷移時処理もここに書ける
         // if (state == GameState::Title) OnEnterTitle();
@@ -212,7 +213,6 @@ void Game::UpdateStageSelect(float dt){
 
 
     currentStageName = stageSelector.GetSelectedStageNameAndPath();
-        std::cout << stageSelector.GetSelectedStagePath() << std::endl;
     if(Input::IsJumpJustPressed()){
         state = GameState::Playing;
     }
@@ -237,10 +237,8 @@ void Game::UpdatePlaying(float dt){
         }
         isBlocksSlect = !isBlocksSlect;
     }
-
     shader.use();
     //カメラの移動
-
     //テクスチャをミックスする度合いを変更
     // trans = glm::rotate(trans, (float)glfwGetTime(), glm::vec3(0.0f, 0.0f, 1.0f));
     // 画面をクリアするときの背景色を設定（暗い青緑色）
@@ -248,6 +246,47 @@ void Game::UpdatePlaying(float dt){
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    //ゴールに当たったか
+    PlacedBlock* selectBlock;
+    ObjectEvent event = blockWorld.CheckPlayerEnter(player.getAABB(),&selectBlock);
+    if(event == ObjectEvent::GoalReached){
+        std::cout << "EndingStart" << std::endl;
+        isGoal = true;
+        selectBlock->isShown = false;
+    }
+    //ゴール判定
+    if(isGoal){
+        goalSequencer.Update(dt);
+        GoalAnimation();
+        if(!isGoalPrev){//ゴールアニメーション開始
+            player.SetTexture(goalTexture->GetID());
+            if (selectBlock) player.SetPosition(selectBlock->position);
+            goalSequencer.After(1,[this]() { goalAnimationStep++;});
+            goalSequencer.After(1,[this]() { irisTransition.Start(false,1);});
+            goalSequencer.After(1,[this]() { 
+                if(stageSelector.SetSelectedStageIndex(stageSelector.GetSelectedStageIndex()+1)){
+                    ReroadStage();
+                }else{
+                    state = GameState::Title;
+                }
+            });
+        }
+        if(!irisTransition.IsPlaying()){//アニメーション終了
+
+        }
+        //描画
+        player.Draw(shader);
+        player.TrunBlock(isBlocksSlect,blockWorld,dt);
+        blockWorld.DrawAll(shader,dt);
+        //カメラ反映
+        projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
+        view = camera.GetViewMatrix();
+        shader.setMat4("projection", projection);
+        shader.setMat4("view",view);
+        isGoalPrev = isGoal;
+        return;
+    }
+    isGoalPrev = isGoal;
     if(isBlocksSlect){
         if(!isBlocksSlectPrev){
             blockWorld.PlaceBlock(blockWorld.SnapToGrid(selectCube), "Cube", {1.0,1.0,1.0}, false);
@@ -324,37 +363,9 @@ void Game::UpdatePlaying(float dt){
         player.SetPosition(playerStartPos);
     }
 
-    //ゴールに当たったか
-    PlacedBlock* selectBlock;
-    ObjectEvent event = blockWorld.CheckPlayerEnter(player.getAABB(),&selectBlock);
-    if(event == ObjectEvent::GoalReached){
-        isGoal = true;
-        selectBlock->isShown = false;
-    }
 
-    //ゴール判定
-    if(isGoal){
-        goalSequencer.Update(dt);
-        GoalAnimation();
-        if(!isGoalPrev){//ゴールアニメーション開始
-            player.SetTexture(goalTexture->GetID());
-            if (selectBlock) player.SetPosition(selectBlock->position);
-            goalSequencer.After(1,[this]() { goalAnimationStep++;});
-            goalSequencer.After(1,[this]() { irisTransition.Start(false,1);});
-            goalSequencer.After(1,[this]() { 
-                if(stageSelector.SetSelectedStageIndex(stageSelector.GetSelectedStageIndex()+1)){
-                    ReroadStage();
-                }else{
-                    state = GameState::Title;
-                }
-            });
-        }
-        if(!irisTransition.IsPlaying()){//アニメーション終了
 
-        }
-    }
-        
-    isGoalPrev = isGoal;
+
 }
 
 
@@ -407,6 +418,7 @@ void Game::FixcedUpdate(float delta_Time){
 
 
 void Game::ReroadStage(){
+    camera.SetYawAndPitch(cameraStartYaw,cameraStartPitch);
     goalSequencer.IsFinished();
     player.SetTexture(cubeTexture->GetID());
     irisTransition.Stop();
@@ -427,8 +439,9 @@ void Game::GoalAnimation(){
         case 0:
             break;
         case 1:
-            glm::vec3 movePos = player.GetPosition()+glm::vec3{0.0,0.1,0.0};
+            glm::vec3 movePos = player.GetPosition()+glm::vec3{0.0,10,0.0};
             player.SetPosition(movePos);
+            camera.LookAt(player.GetPosition());
             break;
     }
 }

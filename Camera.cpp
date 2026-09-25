@@ -126,6 +126,23 @@ void Camera::ProcessMouseScroll(float yoffset){
         Zoom = 45.0f;
 }
 
+void Camera::LookAt(const glm::vec3& target)
+{
+    glm::vec3 direction = target - Position;
+    if (glm::length(direction) <= 0.0f)
+        return;
+
+    Front = glm::normalize(direction);
+    Right = glm::cross(Front, WorldUp);
+    if (glm::length(Right) <= 0.0f)
+        Right = glm::cross(Front, glm::vec3(0.0f, 0.0f, 1.0f));
+    Right = glm::normalize(Right);
+    Up = glm::normalize(glm::cross(Right, Front));
+
+    Yaw = glm::degrees(std::atan2(Front.z, Front.x));
+    Pitch = glm::degrees(std::asin(glm::clamp(Front.y, -1.0f, 1.0f)));
+}
+
 //<summary>カメラベクトルのアップデート </summary>
 void Camera::updateCameraVectors()
 {

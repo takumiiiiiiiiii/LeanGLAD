@@ -64,11 +64,12 @@ class Camera
         void ProcessMousePan(float xoffset, float yoffset);
         void ProcessMouseForward(float yoffset);
         void ProcessMouseScroll(float yoffset);
+        void LookAt(const glm::vec3& target);
         glm::vec3 CalculateOffset() const;
         void UpdateCameraVectors(const glm::vec3& offset);
         void Follow(const glm::vec3& target, float dt);
         void FollowRotate(const glm::vec3& target,float Rotate_speed,float dt);
-
+        void SetYawAndPitch(float inputYaw,float inputPitch){Yaw = inputYaw;Pitch = inputPitch;};
     private:
         glm::vec3 smoothedTarget = glm::vec3(0.0f); // 遅れを含んだ注視点
         bool isInitialized = false;                 // 初回フレーム判定用

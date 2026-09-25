@@ -139,7 +139,6 @@ void Player::UpdatePhysics(float fixcedDeltaTime){
     Jump();
     kinematics.Integrate(fixcedDeltaTime);
     kinematics.velocity.y = std::max(kinematics.velocity.y, -maxFallSpeed);
-    std::cout << kinematics.velocity.y <<std::endl;
     glm::vec3 resolved = ResolveHorizontalMovement(curPos, pendingMove);
     curPos.x += resolved.x;
     curPos.z += resolved.z;
@@ -159,6 +158,8 @@ void Player::SetPosition(const glm::vec3& pos)
 {
     transform.SetPosition(pos);
 }
+
+
 
 //移動速度を設定
 void Player::SetMoveSpeed(float speed)

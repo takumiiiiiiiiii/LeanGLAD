@@ -44,6 +44,8 @@ class Game{
     GameState previousState = GameState::Title; // 前フレームの状態を保持
     Player player;
     glm::vec3 playerStartPos = glm::vec3{0.0,0.51f,0.0};
+    float cameraStartYaw = -90;
+    float cameraStartPitch = 20;
     Camera camera;
     Shader shader;
     BlockWorld blockWorld;
