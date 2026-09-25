@@ -44,9 +44,10 @@ class Game{
     GameState previousState = GameState::Title; // 前フレームの状態を保持
     Player player;
     glm::vec3 playerStartPos = glm::vec3{0.0,0.51f,0.0};
+    Camera camera;
     float cameraStartYaw = -90;
     float cameraStartPitch = 20;
-    Camera camera;
+    float cameraFollowDistance = 10;
     Shader shader;
     BlockWorld blockWorld;
     //画像のミックス具合
@@ -77,6 +78,7 @@ class Game{
     IrisTransition irisTransition;
     //ゴール処理
     Sequencer goalSequencer;
+    float endingCameraFollowDistance=8;
 
     Game();
     void Initialize();
@@ -90,7 +92,7 @@ class Game{
     void UpdateGoal(float deltaTime){
         goalSequencer.Update(deltaTime);
     }
-    void GoalAnimation();
+    void GoalAnimation(float deltaTime);
     
 
     private:

@@ -70,8 +70,12 @@ class Camera
         void Follow(const glm::vec3& target, float dt);
         void FollowRotate(const glm::vec3& target,float Rotate_speed,float dt);
         void SetYawAndPitch(float inputYaw,float inputPitch){Yaw = inputYaw;Pitch = inputPitch;};
+        void SetFollowDistance(float inputFollowDistance){FollowDistance = inputFollowDistance;};
     private:
         glm::vec3 smoothedTarget = glm::vec3(0.0f); // 遅れを含んだ注視点
+        float smoothedFollowDistance = FollowDistance;
         bool isInitialized = false;                 // 初回フレーム判定用
+        bool isFollowDistanceInitialized = false;
+        glm::vec3 CalculateOffsetAtDistance(float distance) const;
         void updateCameraVectors();
 };

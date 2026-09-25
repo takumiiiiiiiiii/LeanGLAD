@@ -159,10 +159,15 @@ void Camera::updateCameraVectors()
 // --- ヘルパー関数: オフセット位置の計算 ---
 glm::vec3 Camera::CalculateOffset() const
 {
+    return CalculateOffsetAtDistance(FollowDistance);
+}
+
+glm::vec3 Camera::CalculateOffsetAtDistance(float distance) const
+{
     float yawRad = glm::radians(Yaw);
     float pitchRad = glm::radians(Pitch);
-    float horizontalDistance = FollowDistance * std::cos(pitchRad);
-    float verticalDistance   = FollowDistance * std::sin(pitchRad);
+    float horizontalDistance = distance * std::cos(pitchRad);
+    float verticalDistance   = distance * std::sin(pitchRad);
     return glm::vec3(
         horizontalDistance * std::cos(yawRad),
         verticalDistance + FollowHeight, // オフセット基準高さ
@@ -185,12 +190,20 @@ void Camera::UpdateCameraVectors(const glm::vec3& offset)
 void Camera::Follow(const glm::vec3& target, float dt)
 {
     //ターゲットとのオフセットを考慮し、カメラの位置を決定
-    glm::vec3 desiredOffset   = CalculateOffset();
-    glm::vec3 desiredPosition = target + desiredOffset;
-
-    // フレームレート依存のない滑らかな移動 (10.0f は追従速度の係数)
     constexpr float Smoothness = 10.0f;
     float alpha = 1.0f - std::exp(-Smoothness * dt);
+    if (!isFollowDistanceInitialized)
+    {
+        smoothedFollowDistance = FollowDistance;
+        isFollowDistanceInitialized = true;
+    }
+    else
+    {
+        smoothedFollowDistance = glm::mix(smoothedFollowDistance, FollowDistance, alpha);
+    }
+
+    glm::vec3 desiredOffset = CalculateOffsetAtDistance(smoothedFollowDistance);
+    glm::vec3 desiredPosition = target + desiredOffset;
 
     // カメラ位置を補間
     Position = glm::mix(Position, desiredPosition, alpha);
@@ -242,7 +255,19 @@ void Camera::FollowRotate(const glm::vec3& target, float rotateSpeed, float dt)
     float alpha = 1.0f - std::exp(-10.0f * dt);
     smoothedTarget = glm::mix(smoothedTarget, target, alpha);
 
-    glm::vec3 desiredOffset = CalculateOffset();
+    constexpr float OffsetSmoothness = 10.0f;
+    float offsetAlpha = 1.0f - std::exp(-OffsetSmoothness * dt);
+    if (!isFollowDistanceInitialized)
+    {
+        smoothedFollowDistance = FollowDistance;
+        isFollowDistanceInitialized = true;
+    }
+    else
+    {
+        smoothedFollowDistance = glm::mix(smoothedFollowDistance, FollowDistance, offsetAlpha);
+    }
+
+    glm::vec3 desiredOffset = CalculateOffsetAtDistance(smoothedFollowDistance);
     Position = smoothedTarget + desiredOffset;
     UpdateCameraVectors(desiredOffset);
 }
