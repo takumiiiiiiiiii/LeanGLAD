@@ -38,8 +38,8 @@ bool BlockWorld::CheckBlockSelectedPos(const glm::vec3& Pos)const{
     }
     return false;
 }
-//
-bool BlockWorld::GetBlockPosition(const glm::vec3& pos,glm::vec3& blockPosition)const{
+//ブロックの場所があるかどうか
+bool BlockWorld::isBlockPlacing(const glm::vec3& pos,glm::vec3& blockPosition)const{
     const glm::vec3 cellPos = SnapToGrid(pos);
     for (const auto& block : blocks)
     {
@@ -51,6 +51,7 @@ bool BlockWorld::GetBlockPosition(const glm::vec3& pos,glm::vec3& blockPosition)
     }
     return false;
 }
+//選択したブロックを削除
 bool BlockWorld::DeleteBlockSelected(
     const glm::vec3& Pos,
     const std::string& objectName)

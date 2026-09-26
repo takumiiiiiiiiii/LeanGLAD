@@ -61,7 +61,7 @@ public:
     //選択した座標にブロックが存在するか
     bool CheckBlockSelectedPos(const glm::vec3& Pos)const;
     //ブロックの座標を取得
-    bool GetBlockPosition(const glm::vec3& pos,glm::vec3& blockPosition)const;
+    bool isBlockPlacing(const glm::vec3& pos,glm::vec3& blockPosition)const;
     //座標のブロックを削除
     bool DeleteBlockSelected(const glm::vec3& Pos,const std::string& objectName);
     //全てのブロックを削除
