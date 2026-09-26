@@ -311,15 +311,16 @@ void Game::UpdatePlaying(float dt){
         glm::vec3 front = camera.Front;
         front.y = 0;
         glm::vec3 right = camera.Right;
-        glm::vec3 up = camera.Up;
+        glm::vec3 cameraUp = camera.Up;
+        glm::vec3 Up = {0.0,1.0,0.0};
         right = glm::normalize(right);
         glm::vec3 movement(0.0f);
         //ブロックの上か下にブロックがある場合は上下移動を優先する　
-        glm::vec3 isUpBlock = blockWorld.SnapToGrid(selectCube+up*blockWorld.Getcubesize());
-        glm::vec3 isDownBlock = blockWorld.SnapToGrid(selectCube-up*blockWorld.Getcubesize());
+        glm::vec3 isUpBlock = blockWorld.SnapToGrid(selectCube+Up*blockWorld.Getcubesize());
+        glm::vec3 isDownBlock = blockWorld.SnapToGrid(selectCube-Up*blockWorld.Getcubesize());
         //ブロックの上か下にブロックがある場合は上下移動を優先する
         if(blockWorld.CheckBlockSelectedPos(isUpBlock)||blockWorld.CheckBlockSelectedPos(isDownBlock)){
-            movement += up*Input::GetJustMoveInput().y;
+            movement += Up*Input::GetJustMoveInput().y;
             if(!blockWorld.CheckBlockSelectedPos(isUpBlock)&&movement.y>0){//上にブロックがない場合は上に移動できる
                 movement.y = 0;
                 movement += front*Input::GetJustMoveInput().y;
