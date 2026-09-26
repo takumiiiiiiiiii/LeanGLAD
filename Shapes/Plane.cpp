@@ -124,3 +124,11 @@ void Plane::RegisterCollision(CollisionMesh& collision) const
         );
     }
 }
+
+bool Plane::CheckEnter(const AABB& inputAABB){
+    glm::vec3 centerPos = transform.GetPosition();
+    glm::vec3 planeScaleAABB = transform.GetScale();
+    planeScaleAABB.y = 0;
+    aabb.Set(centerPos,planeScaleAABB);
+    return aabb.Intersects(inputAABB);
+}

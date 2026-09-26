@@ -38,19 +38,6 @@ bool BlockWorld::CheckBlockSelectedPos(const glm::vec3& Pos)const{
     }
     return false;
 }
-//ブロックの場所があるかどうか
-bool BlockWorld::isBlockPlacing(const glm::vec3& pos,glm::vec3& blockPosition)const{
-    const glm::vec3 cellPos = SnapToGrid(pos);
-    for (const auto& block : blocks)
-    {
-        if (SnapToGrid(block.position) == cellPos)
-        {
-            blockPosition = block.position;
-            return true;
-        }
-    }
-    return false;
-}
 //選択したブロックを削除
 bool BlockWorld::DeleteBlockSelected(
     const glm::vec3& Pos,
@@ -102,9 +89,12 @@ bool BlockWorld::DeleteBlockSelected(
 
  PlacedBlock*  BlockWorld::GetBlockSelected(const glm::vec3& Pos){
     const glm::vec3 cellPos = SnapToGrid(Pos);
+    //選択ポイントのAABBを作成(AABBのサイズ自体は極小)
+    AABB selectAABB;
+    selectAABB.Set(Pos,glm::vec3 (0.1,0.1,0.1));
     for (auto& block : blocks)
     {
-        if (SnapToGrid(block.position) == cellPos)
+        if (block.object->CheckEnter(selectAABB))
         {
             return &block;
         }
