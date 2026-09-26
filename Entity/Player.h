@@ -13,6 +13,7 @@
 
 //Shaderクラスの前方宣言
 constexpr float G = 9.81;
+constexpr float kPlayerNormalSizeReduction = 0.2f;
 class Shader;
 class BlockWorld;
 struct GroundHitInfo
@@ -31,7 +32,7 @@ class Player : public Object
 {
 public:
 
-    explicit Player(CollisionMesh& groundCollision,const Transform& initialTransform = Transform(), float size = 1.0f);
+    explicit Player(CollisionMesh& groundCollision,const Transform& initialTransform = Transform(), glm::vec3 size = glm::vec3(1.0f));
     void Update(float deltaTime) override;
     void Draw(Shader& shader) override;
 
@@ -50,8 +51,10 @@ public:
     void SetPosition(const glm::vec3& pos);
     void SetMoveSpeed(float speed);
     void SetTexture(GLuint id);
+    void SetScale(glm::vec3 scale);
     int getId() const { return id_; }
     AABB getAABB() const { return aabb; } // AABBを返す
+
 private:
     //固有ID
     static inline int next_id_ = 1; // C++17以降はinline初期化が可能
@@ -88,7 +91,10 @@ private:
     const float edgeCheckThreshold = 0.2f;
     
     //サイズ
-    float size = 0;
+    glm::vec3 size{0.0f};
+    glm::vec3 cubeModeSize;
+    glm::vec3 normalSize;
+
     //AABB
     AABB aabb;
     //加速度と速度

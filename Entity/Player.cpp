@@ -3,14 +3,17 @@
 #include "../Shader.h"
 #include <iostream>
 
-Player::Player(CollisionMesh& groundCollision,const Transform& initialTransform, float size)
+Player::Player(CollisionMesh& groundCollision,const Transform& initialTransform, glm::vec3 size)
     : Object(initialTransform),
-      cube(size),
+    cube(1.0f),
+    cubeModeSize(size),
+    normalSize(size - glm::vec3(kPlayerNormalSizeReduction)),
       moveSpeed(6.0f),
       groundCollision(groundCollision),
       id_(next_id_++)
 {
     this->size = size;
+    cube.SetScale(size);
     std::cout << kinematics.velocity.y << std::endl;
 }
 
@@ -86,11 +89,11 @@ void Player::TrunBlock(bool isBlock,BlockWorld& blockWorld,float deltaTime){
         float alphaSize = 1.0f - std::exp(-Smoothness * deltaTime);
         float alphaPos = 1.0f - std::exp(-Smoothness * deltaTime);
         // カメラ位置を補間
-        size = glm::mix(size, 1.0f, alphaSize);
+        size = glm::mix(size, cubeModeSize, alphaSize);
 
         kinematics.acceleration = glm::vec3 (0.0);
         kinematics.velocity= glm::vec3 (0.0);
-        cube.SetScale(glm::vec3(size,size,size));
+        cube.SetScale(size);
         
         transform.SetPosition(glm::mix(transform.GetPosition(),blockWorld.SnapToGrid(transform.GetPosition()),alphaPos));
     }else{
@@ -98,8 +101,8 @@ void Player::TrunBlock(bool isBlock,BlockWorld& blockWorld,float deltaTime){
         float alphaSize = 1.0f - std::exp(-Smoothness * deltaTime);
         float alphaPos = 1.0f - std::exp(-Smoothness * deltaTime);
         // カメラ位置を補間
-        size = glm::mix(size, 0.8f, alphaSize );
-        cube.SetScale(glm::vec3(size,size,size));
+        size = glm::mix(size, normalSize, alphaSize);
+        cube.SetScale(size);
     }
 }
 
@@ -117,7 +120,7 @@ void Player::UpdatePhysics(float fixcedDeltaTime){
     if(court.courtyarded){
         if(!isCourtyarded_prev){
             kinematics.velocity.y = 0.0f;
-            curPos.y = court.point.y-size/2.0f;
+            curPos.y = court.point.y-size.y/2.0f;
         }
         if(kinematics.velocity.y>0.0f){
             kinematics.velocity.y = 0.0f;
@@ -130,7 +133,7 @@ void Player::UpdatePhysics(float fixcedDeltaTime){
         isJumpimg = false;
         kinematics.velocity.y = 0.0f;
         kinematics.acceleration.y = 0.0f;
-        curPos.y = ground.point.y + size / 2.0f;
+        curPos.y = ground.point.y + size.y / 2.0f;
     } else {
         
         kinematics.acceleration.y = gravity;
@@ -146,7 +149,7 @@ void Player::UpdatePhysics(float fixcedDeltaTime){
 
     transform.SetPosition(curPos);
     //AABB用の判定をアップデート
-    glm::vec3 centerpos = transform.GetPosition()+glm::vec3(0.0f,size/2.0f,0.0f);
+    glm::vec3 centerpos = transform.GetPosition()+glm::vec3(0.0f,size.y/2.0f,0.0f);
     aabb.Set(centerpos,cube.GetScale());
     //移動差分をリセット
     pendingMove = glm::vec3(0.0f); // 次フレーム用にリセット
@@ -175,20 +178,27 @@ glm::vec3 Player::GetPosition() const
 void Player::SetTexture(GLuint id){
     cube.SetTexture(id);
 }
-
+void Player::SetScale(glm::vec3 scale){
+    size = scale;
+    cubeModeSize = scale;
+    normalSize = scale-kPlayerNormalSizeReduction;
+    
+    transform.SetScale(scale);
+    cube.SetScale(scale);
+}
 //床との接触
 GroundHitInfo Player::CheckGroundCube(){
     GroundHitInfo info;
-    float half = size /2.0f;
+    glm::vec3 half = size / 2.0f;
     //四角形のため四隅からレイを飛ばす
     glm::vec3 offsets[4] = {
-        { half, 0.0f,  half},
-        { half, 0.0f, -half},
-        {-half, 0.0f,  half},
-        {-half, 0.0f, -half}
+        { half.x, 0.0f,  half.z},
+        { half.x, 0.0f, -half.z},
+        {-half.x, 0.0f,  half.z},
+        {-half.x, 0.0f, -half.z}
     };
     for(const auto& offset : offsets){
-        glm::vec3 origin = transform.GetPosition() + offset + glm::vec3(0.0f, rayOriginOffset - half, 0.0f);
+        glm::vec3 origin = transform.GetPosition() + offset + glm::vec3(0.0f, rayOriginOffset - half.y, 0.0f);
         glm::vec3 dir(0.0f, -1.0f, 0.0f);
         float dist;
         glm::vec3 normal;
@@ -211,18 +221,18 @@ GroundHitInfo Player::CheckGroundCube(){
 //天井とのコリジョン
 CeilingHitInfo Player::CheckCeilingCube(){
     CeilingHitInfo info;
-    float half = size / 2.0f;
+    glm::vec3 half = size / 2.0f;
     //四角形のため四隅からレイを飛ばす
     glm::vec3 offsets[4] = {
-        { half, 0.0f,  half},
-        { half, 0.0f, -half},
-        {-half, 0.0f,  half},
-        {-half, 0.0f, -half}
+        { half.x, 0.0f,  half.z},
+        { half.x, 0.0f, -half.z},
+        {-half.x, 0.0f,  half.z},
+        {-half.x, 0.0f, -half.z}
     };
     //移動している時壁があったら
     //x移動のコリジョン
     for(const auto& offset : offsets){
-        glm::vec3 origin = transform.GetPosition() + offset + glm::vec3(0.0f,half-rayOriginOffset, 0.0f);
+        glm::vec3 origin = transform.GetPosition() + offset + glm::vec3(0.0f,half.y-rayOriginOffset, 0.0f);
         glm::vec3 dir(0.0f, 1.0f, 0.0f);
         //xがどっちの方向か
         float dist; 
@@ -245,22 +255,22 @@ CeilingHitInfo Player::CheckCeilingCube(){
 glm::vec3 Player::ResolveWallCollision(const glm::vec3& currentPos, const glm::vec3& desiredDelta) const
 {
     glm::vec3 result = desiredDelta;
-    float half = size / 2.0f;
-    float offset = half-0.05f;
+    glm::vec3 half = size / 2.0f;
+    glm::vec3 offset = half - glm::vec3(0.05f);
     //四角形のため四隅からレイを飛ばす
     glm::vec3 offsetsX[4] = {
-        { 0, offset,  offset},
-        { 0, offset, -offset},
-        { 0,-offset,  offset},
-        { 0,-offset, -offset}
+        { 0, offset.y,  offset.z},
+        { 0, offset.y, -offset.z},
+        { 0,-offset.y,  offset.z},
+        { 0,-offset.y, -offset.z}
         
     };
 
     glm::vec3 offsetsZ[4] = {
-        { offset, offset,  0},
-        { offset,-offset,  0},
-        {-offset, offset,  0},
-        {-offset,-offset,  0}
+        { offset.x, offset.y,  0},
+        { offset.x,-offset.y,  0},
+        {-offset.x, offset.y,  0},
+        {-offset.x,-offset.y,  0}
     };
     //移動している時壁があったら
     //x移動のコリジョン
@@ -272,7 +282,7 @@ glm::vec3 Player::ResolveWallCollision(const glm::vec3& currentPos, const glm::v
             float dist; glm::vec3 normal;
             if (groundCollision.raycast(RayOrigin, dir, dist, normal)) {
                 //壁との距離を求める
-                float maxAllowed = dist - half - wallSkin;
+                float maxAllowed = dist - half.x - wallSkin;
                 if (maxAllowed < std::abs(result.x)) {
                     result.x = std::max(0.0f, maxAllowed) * (result.x > 0.0f ? 1.0f : -1.0f);
                 }
@@ -287,7 +297,7 @@ glm::vec3 Player::ResolveWallCollision(const glm::vec3& currentPos, const glm::v
             glm::vec3 dir(0.0f, 0.0f, result.z > 0.0f ? 1.0f : -1.0f);
             float dist; glm::vec3 normal;
             if (groundCollision.raycast(RayOrigin, dir, dist, normal)) {
-                float maxAllowed = dist - half - wallSkin;
+                float maxAllowed = dist - half.z - wallSkin;
                 if (maxAllowed < std::abs(result.z)) {
                     result.z = std::max(0.0f, maxAllowed) * (result.z > 0.0f ? 1.0f : -1.0f);
                 }

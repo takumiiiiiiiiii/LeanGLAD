@@ -54,7 +54,7 @@ void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 
 Game::Game()
     : state(GameState::StageSelect),
-      player(collisionmesh,Transform(), 1.0f),
+    player(collisionmesh,Transform(), glm::vec3(1.0f)),
 
       blockWorld(collisionmesh,1.0),
     shader(
@@ -304,6 +304,7 @@ void Game::UpdatePlaying(float dt){
             std::cout << "isBlockSelectPrev" << std::endl;
             blockWorld.PlaceBlock(blockWorld.SnapToGrid(player.GetPosition()), "Cube", {1.0,1.0,1.0}, true);
             selectPlacedBlock= blockWorld.GetBlockSelected(player.GetPosition());
+            
         }
         //カメラの前方向ベクトルを取得し、y成分を0にして水平移動のみを考慮
         glm::vec3 front = camera.Front;
@@ -370,6 +371,8 @@ void Game::UpdatePlaying(float dt){
             if(blockWorld.SnapToGrid(player.GetPosition())!=selectPlacedBlock->position){
                 blockWorld.PlaceBlock(player.GetPosition());
                 player.SetPosition(selectPlacedBlock->position); 
+                std::cout << selectPlacedBlock->objectSize.x << std::endl;
+                player.SetScale(selectPlacedBlock->objectSize);
                 blockWorld.DeleteBlockSelected(selectPlacedBlock->position,"Cube");
             }
         }
