@@ -30,6 +30,7 @@ bool BlockWorld::CheckBlockSelectedPos(const glm::vec3& Pos)const{
         if(block.objectType != "Cube"){
             continue;
         }
+        // block.object->CheckEnter()
         blockCellPos = SnapToGrid(block.position);
         if(blockCellPos == inputcellPos){
             return true;
@@ -459,7 +460,7 @@ void BlockWorld:: DrawAll(Shader& shader,float deltaTime)
     }
 }
 
-ObjectEvent BlockWorld::CheckPlayerEnter(
+ObjectEvent BlockWorld::CheckEnter(
     const AABB& playerAABB,
     PlacedBlock** hitBlock){
     if (hitBlock != nullptr) {
@@ -470,7 +471,7 @@ ObjectEvent BlockWorld::CheckPlayerEnter(
     {
         if (!block.isShown) continue; // 描画フラグがfalseの場合はスキップ
         if (!block.object) continue; // objectがnullptrの場合はスキップ
-        if(block.object->CheckPlayerEnter(playerAABB)){
+        if(block.object->CheckEnter(playerAABB)){
             if (hitBlock != nullptr) {
                 *hitBlock = &block;
             }

@@ -26,7 +26,7 @@ public:
 
     void SetActive(bool active);
     bool IsActive() const;
-    virtual bool CheckPlayerEnter(const AABB& playerAABB)
+    virtual bool CheckEnter(const AABB& playerAABB)
     {
         return false;
     }

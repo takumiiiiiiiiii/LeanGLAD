@@ -255,7 +255,7 @@ void Game::UpdatePlaying(float dt){
 
     //ゴールに当たったか
     PlacedBlock* selectBlock;
-    ObjectEvent event = blockWorld.CheckPlayerEnter(player.getAABB(),&selectBlock);
+    ObjectEvent event = blockWorld.CheckEnter(player.getAABB(),&selectBlock);
     if(event == ObjectEvent::GoalReached){
         std::cout << "EndingStart" << std::endl;
         isGoal = true;

@@ -52,7 +52,7 @@ public:
     );
 
     void DrawAll(Shader& shader,float deltaTime);
-    ObjectEvent CheckPlayerEnter(
+    ObjectEvent CheckEnter(
         const AABB& playerAABB,
         PlacedBlock** hitBlock = nullptr);
 
