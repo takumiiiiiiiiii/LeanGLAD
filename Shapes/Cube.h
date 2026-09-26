@@ -24,11 +24,13 @@ public:
     void SetScale(glm::vec3 scale);
     void SetTranformPosition(glm::vec3 transformPosition);
     glm::vec3 GetScale();
+    bool CheckEnter(const AABB& inputAABB) override;
 private:
     GLuint VAO;
     GLuint VBO;
     GLuint EBO;
     GLuint textureID = 0;
+    AABB aabb;
 
     uint32_t cubeId;                       // このCubeの一意なID
     float size = 0;

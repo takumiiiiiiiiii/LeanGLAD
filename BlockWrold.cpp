@@ -24,15 +24,15 @@ glm::vec3 BlockWorld::SnapToGrid(const glm::vec3& worldPos)const{
 };
 //選択した座標にブロックが存在するか
 bool BlockWorld::CheckBlockSelectedPos(const glm::vec3& Pos)const{
-    glm::vec3 inputcellPos = SnapToGrid(Pos);
     glm::vec3 blockCellPos;
     for(const auto& block:blocks){
         if(block.objectType != "Cube"){
             continue;
         }
-        // block.object->CheckEnter()
-        blockCellPos = SnapToGrid(block.position);
-        if(blockCellPos == inputcellPos){
+        //選択ポイントのAABBを作成(AABBのサイズ自体は極小)
+        AABB selectAABB;
+        selectAABB.Set(Pos,glm::vec3 (0.1,0.1,0.1));
+        if(block.object->CheckEnter(selectAABB)){
             return true;
         }
     }

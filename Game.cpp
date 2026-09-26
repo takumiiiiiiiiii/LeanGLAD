@@ -53,7 +53,7 @@ void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 
 
 Game::Game()
-    : state(GameState::Title),
+    : state(GameState::StageSelect),
       player(collisionmesh,Transform(), 1.0f),
 
       blockWorld(collisionmesh,1.0),
@@ -310,14 +310,27 @@ void Game::UpdatePlaying(float dt){
         //カメラの前方向ベクトルを取得し、y成分を0にして水平移動のみを考慮
         glm::vec3 front = camera.Front;
         front.y = 0;
+
         glm::vec3 right = camera.Right;
+        right = glm::normalize(right);
+        //4方向にする
+        if(abs(right.x)>=abs(right.z)){
+            right.z=0;
+        } else{
+            right.x=0;
+        }
+        right = glm::sign(right);
+
         glm::vec3 cameraUp = camera.Up;
         glm::vec3 Up = {0.0,1.0,0.0};
-        right = glm::normalize(right);
+
         glm::vec3 movement(0.0f);
         //ブロックの上か下にブロックがある場合は上下移動を優先する　
         glm::vec3 isUpBlock = blockWorld.SnapToGrid(selectCube+Up*blockWorld.Getcubesize());
         glm::vec3 isDownBlock = blockWorld.SnapToGrid(selectCube-Up*blockWorld.Getcubesize());
+        std::cout << isUpBlock.x << " ";
+        std::cout << isUpBlock.y << " ";
+        std::cout << isUpBlock.z << std::endl;
         //ブロックの上か下にブロックがある場合は上下移動を優先する
         if(blockWorld.CheckBlockSelectedPos(isUpBlock)||blockWorld.CheckBlockSelectedPos(isDownBlock)){
             movement += Up*Input::GetJustMoveInput().y;
@@ -325,16 +338,21 @@ void Game::UpdatePlaying(float dt){
                 movement.y = 0;
                 movement += front*Input::GetJustMoveInput().y;
             }else if(!blockWorld.CheckBlockSelectedPos(isDownBlock)&&movement.y<0){//下にブロックがない場合は下に移動できる
+                
                 movement.y = 0;
                 movement += front*Input::GetJustMoveInput().y;
             }
         }else{
             movement += front*Input::GetJustMoveInput().y;
         }
-
+        
         movement += right*Input::GetJustMoveInput().x;
+        //選択中のブロックの中心座標
+        glm::vec3 selectCubeCenter = selectCube+glm::vec3(0.0,blockWorld.Getcubesize()/2.0f,0);
+
         //プレイヤーの移動方向の座標
-        glm::vec3 movePos=blockWorld.SnapToGrid(selectCube+movement*blockWorld.Getcubesize());
+        glm::vec3 movePos=blockWorld.SnapToGrid(selectCube +movement*blockWorld.Getcubesize());
+
         //移動方向にブロックがあるか
         if(blockWorld.CheckBlockSelectedPos(movePos)||blockWorld.SnapToGrid(player.GetPosition())==movePos){
             selectCube = movePos;

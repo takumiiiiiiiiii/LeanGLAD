@@ -69,7 +69,7 @@ void Input::Update()
         const unsigned char* buttons = glfwGetJoystickButtons(i, &buttonCount);
         if (buttons && buttonCount > 0)
         {
-            std::cout << "Joystick " << i << " buttons:";
+            // std::cout << "Joystick " << i << " buttons:";
             joystickButtonCount = std::min(buttonCount, 15);
             for (int j = 0; j < joystickButtonCount; ++j)
             {
