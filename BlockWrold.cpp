@@ -25,13 +25,13 @@ glm::vec3 BlockWorld::SnapToGrid(const glm::vec3& worldPos)const{
 //選択した座標にブロックが存在するか
 bool BlockWorld::CheckBlockSelectedPos(const glm::vec3& Pos)const{
     glm::vec3 blockCellPos;
+    //選択ポイントのAABBを作成(AABBのサイズ自体は極小)
+    AABB selectAABB;
+    selectAABB.Set(Pos,glm::vec3 (0.1,0.1,0.1));
     for(const auto& block:blocks){
         if(block.objectType != "Cube"){
             continue;
         }
-        //選択ポイントのAABBを作成(AABBのサイズ自体は極小)
-        AABB selectAABB;
-        selectAABB.Set(Pos,glm::vec3 (0.1,0.1,0.1));
         if(block.object->CheckEnter(selectAABB)){
             return true;
         }
@@ -57,21 +57,21 @@ bool BlockWorld::DeleteBlockSelected(
 {
     const glm::vec3 cellPos = SnapToGrid(Pos);
     bool deleted = false;
-
+    AABB selectAABB;
+    selectAABB.Set(Pos,glm::vec3 (0.1,0.1,0.1));
+    
     for (auto it = blocks.begin(); it != blocks.end();)
     {
         // 座標が一致しない場合
-        if (SnapToGrid(it->position) != cellPos) {
+        if (!it->object->CheckEnter(selectAABB)) {
             ++it;
             continue;
         }
-
         // objectNameが指定されている場合は、その種類だけ削除
         if (!objectName.empty() && it->objectType != objectName) {
             ++it;
             continue;
         }
-
         if (it->objectType == "Cube" ||
             it->objectType == "Wall" ||
             it->objectType == "wall")
