@@ -39,10 +39,12 @@ class Game{
     public:
     bool isBlocksSlect=false;
     bool isBlocksSlectPrev = false;
-    glm::vec3 selectCube;
+    PlacedBlock* selectPlacedBlock;
+    
     GameState state;
     GameState previousState = GameState::Title; // 前フレームの状態を保持
     Player player;
+
     glm::vec3 playerStartPos = glm::vec3{0.0,0.51f,0.0};
     Camera camera;
     float cameraStartYaw = -90;

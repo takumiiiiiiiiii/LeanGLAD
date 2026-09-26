@@ -240,7 +240,7 @@ void Game::UpdatePlaying(float dt){
     if(Input::IsBecomeBlockJustPressed()){
         //ブロックセレクトに入った時
         if(!isBlocksSlectPrev){
-            selectCube = player.GetPosition();
+            // selectCube = player.GetPosition();
         }
         isBlocksSlect = !isBlocksSlect;
     }
@@ -254,12 +254,12 @@ void Game::UpdatePlaying(float dt){
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     //ゴールに当たったか
-    PlacedBlock* selectBlock;
-    ObjectEvent event = blockWorld.CheckEnter(player.getAABB(),&selectBlock);
+    PlacedBlock* selectEndingBlock;
+    ObjectEvent event = blockWorld.CheckEnter(player.getAABB(),&selectEndingBlock);
     if(event == ObjectEvent::GoalReached){
         std::cout << "EndingStart" << std::endl;
         isGoal = true;
-        selectBlock->isShown = false;
+        selectEndingBlock->isShown = false;
     }
     //ゴール判定
     if(isGoal){
@@ -278,7 +278,7 @@ void Game::UpdatePlaying(float dt){
         irisTransition.Draw(framebufferWidth,framebufferHeight);
         if(!isGoalPrev){//ゴールアニメーション開始
             player.SetTexture(goalTexture->GetID());
-            if (selectBlock) player.SetPosition(selectBlock->position);
+            if (selectEndingBlock) player.SetPosition(selectEndingBlock->position);
 
             goalSequencer.After(1,[this]() { goalAnimationStep++;});
 
@@ -286,7 +286,7 @@ void Game::UpdatePlaying(float dt){
                 irisTransition.Stop();
                 irisTransition.Start(false,1);
             });
-
+            
             goalSequencer.After(1,[this]() { 
                 if(stageSelector.SetSelectedStageIndex(stageSelector.GetSelectedStageIndex()+1)){
                     ReroadStage();
@@ -295,17 +295,15 @@ void Game::UpdatePlaying(float dt){
                 }
             });
         }
-        if(!irisTransition.IsPlaying()){//アニメーション終了
-
-        }
-
         isGoalPrev = isGoal;
         return;
     }
     isGoalPrev = isGoal;
     if(isBlocksSlect){
         if(!isBlocksSlectPrev){
-            blockWorld.PlaceBlock(blockWorld.SnapToGrid(selectCube), "Cube", {1.0,1.0,1.0}, false);
+            std::cout << "isBlockSelectPrev" << std::endl;
+            blockWorld.PlaceBlock(blockWorld.SnapToGrid(player.GetPosition()), "Cube", {1.0,1.0,1.0}, true);
+            selectPlacedBlock= blockWorld.GetBlockSelected(player.GetPosition());
         }
         //カメラの前方向ベクトルを取得し、y成分を0にして水平移動のみを考慮
         glm::vec3 front = camera.Front;
@@ -325,12 +323,14 @@ void Game::UpdatePlaying(float dt){
         glm::vec3 Up = {0.0,1.0,0.0};
 
         glm::vec3 movement(0.0f);
+        // std::cout << selectBlock->position.x << " " ;
+        // std::cout << selectBlock->position.y << " " ;
+        // std::cout << selectBlock->position.z << std::endl;
+        
         //ブロックの上か下にブロックがある場合は上下移動を優先する　
-        glm::vec3 isUpBlock = blockWorld.SnapToGrid(selectCube+Up*blockWorld.Getcubesize());
-        glm::vec3 isDownBlock = blockWorld.SnapToGrid(selectCube-Up*blockWorld.Getcubesize());
-        std::cout << isUpBlock.x << " ";
-        std::cout << isUpBlock.y << " ";
-        std::cout << isUpBlock.z << std::endl;
+        glm::vec3 isUpBlock = blockWorld.SnapToGrid(selectPlacedBlock->position+Up*blockWorld.Getcubesize());
+        glm::vec3 isDownBlock = blockWorld.SnapToGrid(selectPlacedBlock->position-Up*blockWorld.Getcubesize());
+
         //ブロックの上か下にブロックがある場合は上下移動を優先する
         if(blockWorld.CheckBlockSelectedPos(isUpBlock)||blockWorld.CheckBlockSelectedPos(isDownBlock)){
             movement += Up*Input::GetJustMoveInput().y;
@@ -345,30 +345,32 @@ void Game::UpdatePlaying(float dt){
         }else{
             movement += front*Input::GetJustMoveInput().y;
         }
-        
+
         movement += right*Input::GetJustMoveInput().x;
-        //選択中のブロックの中心座標
-        glm::vec3 selectCubeCenter = selectCube+glm::vec3(0.0,blockWorld.Getcubesize()/2.0f,0);
 
         //プレイヤーの移動方向の座標
-        glm::vec3 movePos=blockWorld.SnapToGrid(selectCube +movement*blockWorld.Getcubesize());
-
+        glm::vec3 movePos=blockWorld.SnapToGrid(selectPlacedBlock->position +movement*blockWorld.Getcubesize());
+        // std::cout << movePos.x << " ";
+        // std::cout << movePos.y << " ";
+        // std::cout << movePos.z << std::endl;
         //移動方向にブロックがあるか
-        if(blockWorld.CheckBlockSelectedPos(movePos)||blockWorld.SnapToGrid(player.GetPosition())==movePos){
-            selectCube = movePos;
+        if(blockWorld.CheckBlockSelectedPos(movePos)&&movePos!=selectPlacedBlock->position){
+            std::cout << "isBlock" << std::endl;
+            selectPlacedBlock= blockWorld.GetBlockSelected(movePos);
+            
         }
-        camera.Follow(selectCube,dt);
-        camera.FollowRotate(selectCube, 100.0,dt);
+        camera.Follow(selectPlacedBlock->position,dt);
+        camera.FollowRotate(selectPlacedBlock->position, 100.0,dt);
         isBlocksSlectPrev = true;
     }else{
          
         //自分以外のブロックに移動していた場合
         if(isBlocksSlectPrev){
             blockWorld.DeleteBlockSelected(player.GetPosition(),"Cube");
-            if(blockWorld.SnapToGrid(player.GetPosition())!=selectCube){
-                blockWorld.DeleteBlockSelected(selectCube,"Cube");
+            if(blockWorld.SnapToGrid(player.GetPosition())!=selectPlacedBlock->position){
                 blockWorld.PlaceBlock(player.GetPosition());
-                player.SetPosition(selectCube); 
+                player.SetPosition(selectPlacedBlock->position); 
+                blockWorld.DeleteBlockSelected(selectPlacedBlock->position,"Cube");
             }
         }
         isBlocksSlectPrev = false;
@@ -378,12 +380,11 @@ void Game::UpdatePlaying(float dt){
         player.MoveWithCameraOrientation(camera,dt);
         player.JumpInput();
     }
+
     //描画
     player.Draw(shader);
     player.TrunBlock(isBlocksSlect,blockWorld,dt);
-
     blockWorld.DrawAll(shader,dt);
-
 
 
     //カメラ反映
