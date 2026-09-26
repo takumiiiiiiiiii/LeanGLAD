@@ -86,6 +86,7 @@ void Game::Initialize()
     logoTexture = std::make_unique<Texture>("../Textures/title.png");
     goalTexture = std::make_unique<Texture>("../Textures/goal.png");
     planeTexture = std::make_unique<Texture>("../Textures/plane.png");
+    startTexture = std::make_unique<Texture>("../Textures/StartButton.png");
     blockTextures = BlockTextures{
         cubeTexture->GetID(),
         wallTexture->GetID(),
@@ -155,17 +156,15 @@ void Game::UpdateTitle(float dt){
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    // テクスチャの幅と高さを取得
-    float imgWidth  = static_cast<float>(logoTexture->GetWidth());
-    float imgHeight = static_cast<float>(logoTexture->GetHeight())*2.0;
-    // アスペクト比（幅 ÷ 高さ）を計算
-    float aspectRatio = imgWidth / imgHeight;
+
+
 
     glDepthMask(GL_FALSE); // 透過描画中は深度バッファへの書き込みを止める
     //動画を描画
     Cube movieBG(1.0,videoTexture.textureID());
+    float movieAspectRatio = videoTexture.width() / videoTexture.height();
     float movieTargetHeight = 2.0f;
-    float movieTargetWidth  = movieTargetHeight * aspectRatio; // 比率に合わせて幅を決定
+    float movieTargetWidth  = movieTargetHeight * movieAspectRatio; // 比率に合わせて幅を決定
     movieBG.SetScale({ movieTargetWidth, movieTargetHeight, 1.0f });
     movieBG.SetTranformPosition({0.0,0.0,0.0});
     movieBG.Draw(shader);
@@ -173,12 +172,30 @@ void Game::UpdateTitle(float dt){
     //タイトルロゴ
     Cube title(1.0,logoTexture->GetID());
     // 基準となるサイズを決定（例: 高さを 2.0 に固定する場合）
+    // アスペクト比（幅 ÷ 高さ）を計算
+    // テクスチャの幅と高さを取得
+    float titleImgWidth  = static_cast<float>(logoTexture->GetWidth());
+    float titleImgHeight = static_cast<float>(logoTexture->GetHeight())*2.0;
+    float titleAspectRatio = titleImgWidth /titleImgHeight;
     float titleTargetHeight = 0.9f;
-    float titleTargetWidth  = titleTargetHeight * aspectRatio; // 比率に合わせて幅を決定
+    float titleTargetWidth  = titleTargetHeight * titleAspectRatio; // 比率に合わせて幅を決定
     // スケールを設定（Z軸は平面描画のため 1.0f）
     title.SetScale({ titleTargetWidth,titleTargetHeight, 1.0f });
     title.SetTranformPosition({0.0,0.5,0.0});
     title.Draw(shader);
+
+     //ボタンでスタート
+    Cube startButton(1.0,startTexture->GetID());
+    float startImgWidth  = static_cast<float>(startTexture->GetWidth());
+    float startImgHeight = static_cast<float>(startTexture->GetHeight())*2.0;
+    float startButtonAspectRatio = startImgWidth/startImgHeight;
+    // 基準となるサイズを決定（例: 高さを 2.0 に固定する場合）
+    float startTargetHeight = 0.3f;
+    float startTargetWidth  = startTargetHeight * startButtonAspectRatio; // 比率に合わせて幅を決定
+    // スケールを設定（Z軸は平面描画のため 1.0f）
+    startButton.SetScale({ startTargetWidth,startTargetHeight, 1.0f });
+    startButton.SetTranformPosition({0.0,-0.7,0.0});
+    startButton.Draw(shader);
 
     glDepthMask(GL_TRUE); // 透過描画中は深度バッファへの書き込みを止める
   

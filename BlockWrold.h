@@ -29,6 +29,7 @@ struct BlockTextures
     GLuint goal = 0;
     GLuint ground = 0;
     GLuint ice = 0;
+    
 };
 
 

@@ -59,6 +59,8 @@ class Game{
     std::unique_ptr<Texture> planeTexture;
     std::unique_ptr<Texture> wallTexture;
     std::unique_ptr<Texture> logoTexture;
+    std::unique_ptr<Texture> startTexture;
+
     
 
     //マトリクス
