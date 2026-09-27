@@ -81,7 +81,7 @@ private:
 
     //ジャンプ
     const float gravity   = -0.48f;
-    const float maxFallSpeed = 0.3f;
+    const float maxFallSpeed = 0.2f;
     const float jumpForce =  0.15f;
     bool isCanJump = false;
     bool isJumpimg = false;
