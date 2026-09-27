@@ -15,12 +15,20 @@ void BlockWorld::SetBlockTextures(const BlockTextures& inputTextures){
     textures = inputTextures;
 }
  //ワールド座標をせる座標に
-glm::vec3 BlockWorld::SnapToGrid(const glm::vec3& worldPos)const{
-    glm::vec3 cellPos;
-    cellPos.x = (std::floor(worldPos.x / cubeSize) + 0.5f) * cubeSize;
-    cellPos.y = (std::floor(worldPos.y / cubeSize) + 0.5f) * cubeSize;
-    cellPos.z = (std::floor(worldPos.z / cubeSize) + 0.5f) * cubeSize;
-    return cellPos;
+glm::vec3 BlockWorld::SnapToGrid(const glm::vec3& worldPos,const glm::vec3 gridScale)const{
+    const glm::vec3 halfSize = gridScale * 0.5f;
+
+    // ブロックの最小座標を求める
+    glm::vec3 minPos = worldPos - halfSize;
+
+    // 最小座標をグリッドにスナップ
+    glm::vec3 snappedMin;
+    snappedMin.x = std::round(minPos.x / cubeSize) * cubeSize;
+    snappedMin.y = std::round(minPos.y / cubeSize) * cubeSize;
+    snappedMin.z = std::round(minPos.z / cubeSize) * cubeSize;
+
+    // 最小座標 + 半サイズ = 中心座標
+    return snappedMin + halfSize;
 };
 //選択した座標にブロックが存在するか
 bool BlockWorld::CheckBlockSelectedPos(const glm::vec3& Pos)const{
@@ -43,7 +51,6 @@ bool BlockWorld::DeleteBlockSelected(
     const glm::vec3& Pos,
     const std::string& objectName)
 {
-    const glm::vec3 cellPos = SnapToGrid(Pos);
     bool deleted = false;
     AABB selectAABB;
     selectAABB.Set(Pos,glm::vec3 (0.1,0.1,0.1));
@@ -88,7 +95,6 @@ bool BlockWorld::DeleteBlockSelected(
 }
 
  PlacedBlock*  BlockWorld::GetBlockSelected(const glm::vec3& Pos){
-    const glm::vec3 cellPos = SnapToGrid(Pos);
     //選択ポイントのAABBを作成(AABBのサイズ自体は極小)
     AABB selectAABB;
     selectAABB.Set(Pos,glm::vec3 (0.1,0.1,0.1));
@@ -122,18 +128,18 @@ bool BlockWorld::IsOccupied(const glm::vec3& worldPos) const
 
 // ...existing code...
 
-void BlockWorld::PlaceBlock(
+ PlacedBlock*  BlockWorld::PlaceBlock(
     const glm::vec3& worldPos,
     const std::string& objectType,
     const glm::vec3& objectSize,
     bool isShown)
 {
-    glm::vec3 snapped = SnapToGrid(worldPos);
+    glm::vec3 snapped = SnapToGrid(worldPos,objectSize);
 
     if (IsOccupied(snapped))
-        return;
+        return nullptr;
 
-    SetObj(snapped,objectType,objectSize,isShown);
+    return SetObj(snapped,objectType,objectSize,isShown);
 
 }
 
@@ -386,7 +392,7 @@ bool BlockWorld::LoadCubeStateFromFile(const std::string& filepath)
 }
 
 
-void BlockWorld::SetObj(
+ PlacedBlock*  BlockWorld::SetObj(
     const glm::vec3& worldPos,
     const std::string& objectType,
     const glm::vec3& objectSize,
@@ -439,6 +445,7 @@ void BlockWorld::SetObj(
         std::move(newObject),
         isShown
     });
+    return &blocks.back();
 }
 void BlockWorld:: DrawAll(Shader& shader,float deltaTime)
 {

@@ -2,6 +2,7 @@
 #include "../BlockWrold.h"
 #include "../Shader.h"
 #include <iostream>
+#include <cmath>
 
 Player::Player(CollisionMesh& groundCollision,const Transform& initialTransform, glm::vec3 size)
     : Object(initialTransform),
@@ -73,7 +74,9 @@ void Player::Jump()
     if (isCanJump)
     {
         isCanJump = false;
-        kinematics.velocity.y = jumpForce;
+        float sizeJumpForce = (cubeModeSize.x+cubeModeSize.y+cubeModeSize.z)/3.0f;
+        sizeJumpForce = std::sqrt(sizeJumpForce);
+        kinematics.velocity.y = jumpForce*sizeJumpForce;
         isJumpimg = true;
         return;
     }
@@ -95,7 +98,7 @@ void Player::TrunBlock(bool isBlock,BlockWorld& blockWorld,float deltaTime){
         kinematics.velocity= glm::vec3 (0.0);
         cube.SetScale(size);
         
-        transform.SetPosition(glm::mix(transform.GetPosition(),blockWorld.SnapToGrid(transform.GetPosition()),alphaPos));
+        transform.SetPosition(glm::mix(transform.GetPosition(),blockWorld.SnapToGrid(transform.GetPosition(),cubeModeSize),alphaPos));
     }else{
         constexpr float Smoothness = 40.0f;
         float alphaSize = 1.0f - std::exp(-Smoothness * deltaTime);
@@ -186,6 +189,7 @@ void Player::SetScale(glm::vec3 scale){
     transform.SetScale(scale);
     cube.SetScale(scale);
 }
+
 //床との接触
 GroundHitInfo Player::CheckGroundCube(){
     GroundHitInfo info;

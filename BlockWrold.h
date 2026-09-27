@@ -44,7 +44,7 @@ public:
     // @param objectType オブジェクト種類（"Cube"、"Plane"など）
     // @param objectSize オブジェクトのサイズ（デフォルト: 1.0f）
     // @param isShown 描画するかどうかのフラグ（デフォルト: true）
-    void PlaceBlock(
+    PlacedBlock*  PlaceBlock(
         const glm::vec3& worldPos,
         const std::string& objectType = "Cube",
         const glm::vec3& objectSize = {1.0,1.0,1.0},
@@ -57,7 +57,7 @@ public:
         PlacedBlock** hitBlock = nullptr);
 
     //ワールド座標をセル座標に
-    glm::vec3 SnapToGrid(const glm::vec3& worldPos)const;
+    glm::vec3 SnapToGrid(const glm::vec3& worldPos,const glm::vec3 gridScale)const;
     //選択した座標にブロックが存在するか
     bool CheckBlockSelectedPos(const glm::vec3& Pos)const;
     //座標のブロックを削除
@@ -88,7 +88,7 @@ public:
 
     bool LoadCubeStateFromFile(const std::string& filepath);
 private:
-    void SetObj(const glm::vec3& worldPos,const std::string& objectType,const glm::vec3& objectSize,bool isShown);
+    PlacedBlock*  SetObj(const glm::vec3& worldPos,const std::string& objectType,const glm::vec3& objectSize,bool isShown);
     bool IsOccupied(const glm::vec3& worldPos) const;
     //ファイルの処理
     CollisionMesh& collisionMesh;
