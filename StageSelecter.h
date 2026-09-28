@@ -4,7 +4,8 @@
 #include <string>
 #include <filesystem>
 #include "Shapes/Cube.h"
-#include "glm/glm.hpp"
+#include <glm/glm.hpp>
+#include <glad/glad.h>
 
 namespace fs = std::filesystem;
 class Shader;
@@ -20,6 +21,7 @@ public:
     //選択したステージの
     int GetSelectedStageIndex();
     bool SetSelectedStageIndex(int stage_index);
+    void SetCubesTexture( GLuint textureID = 0);
     glm::vec3 GetStageCubePosition();
     std::string GetSelectedStageNameAndPath();
     std::string GetSelectedStagePath();

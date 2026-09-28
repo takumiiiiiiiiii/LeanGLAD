@@ -65,6 +65,7 @@ class Game{
     std::unique_ptr<Texture> wallTexture;
     std::unique_ptr<Texture> logoTexture;
     std::unique_ptr<Texture> startTexture;
+    std::unique_ptr<Texture> stageSelectTexture;
 
     
 

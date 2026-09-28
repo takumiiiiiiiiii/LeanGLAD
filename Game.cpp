@@ -85,6 +85,8 @@ void Game::Initialize()
 
     player.SetPosition(glm::vec3{0.0,0.01f,0.0});
 
+
+
     // //シェーダーの作成
     // shader = Shader("../Shaders/VertexShader.SHADER", "../Shaders/FragmentShader.SHADER");
     // ★ OpenGL初期化完了後にテクスチャを読み込む
@@ -95,6 +97,8 @@ void Game::Initialize()
     planeTexture = std::make_unique<Texture>("../Textures/plane.png");
     startTexture = std::make_unique<Texture>("../Textures/StartButton.png");
     goalTextTexture = std::make_unique<Texture>("../Textures/StageClear.png");
+    stageSelectTexture = std::make_unique<Texture>("../Textures/StageSelectText.png");
+
     blockTextures = BlockTextures{
         cubeTexture->GetID(),
         wallTexture->GetID(),
@@ -110,6 +114,8 @@ void Game::Initialize()
     shader.setInt("texture1",0);
     shader.setInt("texture2",1);
 
+    stageSelector.detectStages("/Users/x23029xx/Documents/GitHub/LeanGLAD/Stages");
+    stageSelector.SetCubesTexture(cubeTexture->GetID());
     // blockWorld.LoadCubeStateFromFile("/Users/x23029xx/Documents/GitHub/LeanGLAD/coordinates_new.txt");
 }
 
@@ -212,22 +218,28 @@ void Game::UpdateStageSelect(float dt){
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    stageSelector.detectStages("/Users/x23029xx/Documents/GitHub/LeanGLAD/Stages");
+
     stageSelector.handleInput();
     stageSelector.Draw(shader);
     camera.Follow(stageSelector.GetStageCubePosition(),dt);
-
 
     currentStageName = stageSelector.GetSelectedStageNameAndPath();
     if(Input::IsJumpJustPressed()){
         state = GameState::Playing;
     }
-    // shader.setMat4("projection", 1);
-    // shader.setMat4("view",1);
+
+
     projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
     view = camera.GetViewMatrix();
     shader.setMat4("projection", projection);
     shader.setMat4("view",view);
+
+    //ステージセレクトテキスト
+    shader2D.use();
+    Sprite2D stageSelectText(stageSelectTexture->GetID(),stageSelectTexture->GetWidth(),stageSelectTexture->GetHeight());
+    stageSelectText.SetHeightKeepAspect(0.2f, windowAspect);
+    stageSelectText.SetPosition({ 0.0f, 0.5f });
+    stageSelectText.Draw(shader2D);
 }
 
 void Game::UpdatePlaying(float dt){

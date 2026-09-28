@@ -45,6 +45,12 @@ void StageSelecter::handleInput() {
     }
 }
 
+void StageSelecter::SetCubesTexture(GLuint textureID){
+    for(const auto& cube : stageCubes){
+        cube->SetTexture(textureID);
+    }
+}
+
 // 描画処理
 void  StageSelecter::Draw(  Shader& shader) {
     // RenderStage();
