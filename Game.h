@@ -21,6 +21,7 @@
 #include "VideoTexture.h"
 #include "IrisTransition.h"
 #include "Sequencer.h"
+#include "Audio.h"
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void scroll_callback(GLFWwindow* window, double xpos, double ypos);
 
@@ -51,6 +52,7 @@ class Game{
     float cameraStartPitch = 20;
     float cameraFollowDistance = 10;
     Shader shader;
+    Shader shader2D;
     BlockWorld blockWorld;
     //画像のミックス具合
     float mix;
@@ -58,6 +60,7 @@ class Game{
     BlockTextures blockTextures;
     std::unique_ptr<Texture> cubeTexture;
     std::unique_ptr<Texture> goalTexture;
+    std::unique_ptr<Texture> goalTextTexture;
     std::unique_ptr<Texture> planeTexture;
     std::unique_ptr<Texture> wallTexture;
     std::unique_ptr<Texture> logoTexture;
@@ -82,10 +85,12 @@ class Game{
     IrisTransition irisTransition;
     //ゴール処理
     Sequencer goalSequencer;
+    Audio audio;
     float endingCameraFollowDistance=8;
 
     Game();
     void Initialize();
+    void Shutdown();
     void Update(float dt);
     void UpdateTitle(float dt);
     void UpdateStageSelect(float dt);
@@ -97,7 +102,7 @@ class Game{
         goalSequencer.Update(deltaTime);
     }
     void GoalAnimation(float deltaTime);
-    
+
 
     private:
     bool isGoal;

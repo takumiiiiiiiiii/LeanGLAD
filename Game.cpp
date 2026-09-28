@@ -5,6 +5,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include "Shapes/Plane.h"
 #include "Shapes/Cube.h"
+#include "Shapes/Sprite2D.h"
 
 namespace
 {
@@ -60,12 +61,17 @@ Game::Game()
     shader(
           "../Shaders/VertexShader.SHADER",
           "../Shaders/FragmentShader.SHADER"
-      )
+      ),
+    shader2D(
+          "../Shaders/VertexShader2D.SHADER",
+          "../Shaders/FragmentShader2D.SHADER"
+    )
 {
 }
 
 void Game::Initialize()
 {
+    audio.Initialize();
 
     videoTexture.load("../PlayVideo.mov");
     videoTexture.setFlipVertical(true);   // 上下反転(映像が逆さまに映る場合)
@@ -88,6 +94,7 @@ void Game::Initialize()
     goalTexture = std::make_unique<Texture>("../Textures/goal.png");
     planeTexture = std::make_unique<Texture>("../Textures/plane.png");
     startTexture = std::make_unique<Texture>("../Textures/StartButton.png");
+    goalTextTexture = std::make_unique<Texture>("../Textures/StageClear.png");
     blockTextures = BlockTextures{
         cubeTexture->GetID(),
         wallTexture->GetID(),
@@ -96,12 +103,19 @@ void Game::Initialize()
         cubeTexture->GetID()
     };
     blockWorld.SetBlockTextures(blockTextures);
+    player.SetTexture(cubeTexture->GetID());
+    shader2D.use();
+    shader2D.setInt("texture1", 0);
     shader.use();
     shader.setInt("texture1",0);
     shader.setInt("texture2",1);
-    player.SetTexture(cubeTexture->GetID());
 
     // blockWorld.LoadCubeStateFromFile("/Users/x23029xx/Documents/GitHub/LeanGLAD/coordinates_new.txt");
+}
+
+void Game::Shutdown()
+{
+    audio.Shutdown();
 }
 
 
@@ -111,7 +125,6 @@ void Game::Update(float dt){
         if (state == GameState::Playing) {
             ReroadStage();
         }
-
         previousState = state; // 現在の状態を保存
     }
     // 状態が変更されたかを検知
@@ -145,13 +158,11 @@ void Game::UpdateTitle(float dt){
     
     if(Input::IsJumpJustPressed()){
         state = GameState::StageSelect;
-        
     }
     if(Input::IsKeyJustPressed(GLFW_KEY_E)){
         state = GameState::Editor;
     }
-    shader.use();
-
+    shader2D.use();
     // 画面をクリアするときの背景色を設定（暗い青緑色）
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
@@ -161,48 +172,35 @@ void Game::UpdateTitle(float dt){
 
 
     glDepthMask(GL_FALSE); // 透過描画中は深度バッファへの書き込みを止める
+
     //動画を描画
-    Cube movieBG(1.0,videoTexture.textureID());
-    float movieAspectRatio = videoTexture.width() / videoTexture.height();
-    float movieTargetHeight = 2.0f;
-    float movieTargetWidth  = movieTargetHeight * movieAspectRatio; // 比率に合わせて幅を決定
-    movieBG.SetScale({ movieTargetWidth, movieTargetHeight, 1.0f });
-    movieBG.SetTranformPosition({0.0,0.0,0.0});
-    movieBG.Draw(shader);
-
+   // --- ループの外(初期化時)---
+    Sprite2D movieBG(videoTexture.textureID(),
+                    videoTexture.width(),
+                    videoTexture.height());
+    movieBG.SetHeightKeepAspect(2.0f, windowAspect);   // 高さ2.0 = 画面の高さいっぱい
+    movieBG.SetPosition({ 0.0f, 0.0f });
+    movieBG.Draw(shader2D);
     //タイトルロゴ
-    Cube title(1.0,logoTexture->GetID());
-    // 基準となるサイズを決定（例: 高さを 2.0 に固定する場合）
-    // アスペクト比（幅 ÷ 高さ）を計算
-    // テクスチャの幅と高さを取得
-    float titleImgWidth  = static_cast<float>(logoTexture->GetWidth());
-    float titleImgHeight = static_cast<float>(logoTexture->GetHeight())*2.0;
-    float titleAspectRatio = titleImgWidth /titleImgHeight;
-    float titleTargetHeight = 0.9f;
-    float titleTargetWidth  = titleTargetHeight * titleAspectRatio; // 比率に合わせて幅を決定
-    // スケールを設定（Z軸は平面描画のため 1.0f）
-    title.SetScale({ titleTargetWidth,titleTargetHeight, 1.0f });
-    title.SetTranformPosition({0.0,0.5,0.0});
-    title.Draw(shader);
+    Sprite2D title(logoTexture->GetID(),
+               logoTexture->GetWidth(),
+               logoTexture->GetHeight());
+    title.SetHeightKeepAspect(0.9f, windowAspect);
+    title.SetPosition({ 0.0f, 0.5f });
+    title.Draw(shader2D);
 
-     //ボタンでスタート
-    Cube startButton(1.0,startTexture->GetID());
-    float startImgWidth  = static_cast<float>(startTexture->GetWidth());
-    float startImgHeight = static_cast<float>(startTexture->GetHeight())*2.0;
-    float startButtonAspectRatio = startImgWidth/startImgHeight;
-    // 基準となるサイズを決定（例: 高さを 2.0 に固定する場合）
-    float startTargetHeight = 0.3f;
-    float startTargetWidth  = startTargetHeight * startButtonAspectRatio; // 比率に合わせて幅を決定
+    //ボタンでスタート
+    Sprite2D startButton(startTexture->GetID(),
+                     startTexture->GetWidth(),
+                     startTexture->GetHeight());
+
     // スケールを設定（Z軸は平面描画のため 1.0f）
-    startButton.SetScale({ startTargetWidth,startTargetHeight, 1.0f });
-    startButton.SetTranformPosition({0.0,-0.7,0.0});
-    startButton.Draw(shader);
+    startButton.SetHeightKeepAspect(0.3f, windowAspect);
+    startButton.SetPosition({ 0.0f, -0.7f });
+    startButton.Draw(shader2D);
 
     glDepthMask(GL_TRUE); // 透過描画中は深度バッファへの書き込みを止める
   
-
-
-    
     shader.setMat4("projection", 1);
     shader.setMat4("view",1);
     videoTexture.update(dt); // FPSに合わせて内部で自動的にフレームを進める
@@ -264,6 +262,7 @@ void Game::UpdatePlaying(float dt){
     }
     //ゴール判定
     if(isGoal){
+
         goalSequencer.Update(dt);
         GoalAnimation(dt);
         //描画
@@ -275,6 +274,13 @@ void Game::UpdatePlaying(float dt){
         view = camera.GetViewMatrix();
         shader.setMat4("projection", projection);
         shader.setMat4("view",view);
+        if(goalAnimationStep == 2){
+            shader2D.use();
+            Sprite2D goalMessage(goalTextTexture->GetID(),goalTextTexture->GetWidth(),goalTextTexture->GetHeight());
+            goalMessage.SetHeightKeepAspect(0.5f, windowAspect);
+            goalMessage.SetPosition({ 0.0f, 0.0f });
+            goalMessage.Draw(shader2D);
+        }
         irisTransition.Update(dt);
         irisTransition.Draw(framebufferWidth,framebufferHeight);
         if(!isGoalPrev){//ゴールアニメーション開始
@@ -284,6 +290,10 @@ void Game::UpdatePlaying(float dt){
             goalSequencer.After(1,[this]() { goalAnimationStep++;});
 
             goalSequencer.After(1,[this]() { 
+                goalAnimationStep++;
+            });
+
+            goalSequencer.After(2,[this]() { 
                 irisTransition.Stop();
                 irisTransition.Start(false,1);
             });
@@ -402,10 +412,7 @@ void Game::UpdatePlaying(float dt){
     if(player.GetPosition().y<-10.0f){
         player.SetPosition(playerStartPos);
     }
-
-
-
-
+    
 }
 
 
@@ -482,6 +489,13 @@ void Game::GoalAnimation(float deltaTime){
             camera.Follow(player.GetPosition(),deltaTime);
             break;
         case 1:
+        {
+            glm::vec3 movePos = player.GetPosition()+glm::vec3{0.0,0.5,0.0};
+            player.SetPosition(movePos);
+            camera.LookAt(player.GetPosition());
+            break;
+        }
+        case 2:
             glm::vec3 movePos = player.GetPosition()+glm::vec3{0.0,0.5,0.0};
             player.SetPosition(movePos);
             camera.LookAt(player.GetPosition());
