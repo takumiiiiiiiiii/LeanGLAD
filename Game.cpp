@@ -390,8 +390,11 @@ void Game::UpdatePlaying(float dt){
         //カメラ関連
         camera.Follow(player.GetPosition(),dt);
         camera.FollowRotate(player.GetPosition(), 100.0,dt);
-        player.MoveWithCameraOrientation(camera,dt);
-        player.JumpInput();
+        
+        if(!irisTransition.IsPlaying()){
+            player.MoveWithCameraOrientation(camera,dt);
+            player.JumpInput();
+        }
     }
 
     //描画
