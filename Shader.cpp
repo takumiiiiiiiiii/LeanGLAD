@@ -74,9 +74,9 @@ void Shader::setMat4(const std::string &name,glm::mat4 value){
     glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(value));
 }
 
-void Shader::setBool(const std::string &name, bool value) const
+void Shader::setVec3(const std::string &name,glm::vec3 value)
 {
-    glUniform1i(glGetUniformLocation(ID, name.c_str()), static_cast<int>(value));
+    glUniform3f(glGetUniformLocation(ID, name.c_str()),value.x,value.y,value.z);
 }
 
 void Shader::setInt(const std::string &name, int value) const

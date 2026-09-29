@@ -65,6 +65,10 @@ Game::Game()
     shader2D(
           "../Shaders/VertexShader2D.SHADER",
           "../Shaders/FragmentShader2D.SHADER"
+    ),
+    shaderChar(
+          "../Shaders/VertexShaderChar.SHADER",
+          "../Shaders/FragmentShaderChar.SHADER"
     )
 {
 }
@@ -113,9 +117,14 @@ void Game::Initialize()
     shader.use();
     shader.setInt("texture1",0);
     shader.setInt("texture2",1);
+    //文字シェーダー
+    // shaderChar.use();
+    // glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(SCR_WIDTH), 0.0f, static_cast<float>(SCR_HEIGHT));
+    // shaderChar.setMat4("projection",projection);
 
     stageSelector.detectStages("/Users/x23029xx/Documents/GitHub/LeanGLAD/Stages");
     stageSelector.SetCubesTexture(cubeTexture->GetID());
+    charTexture.Init();
     // blockWorld.LoadCubeStateFromFile("/Users/x23029xx/Documents/GitHub/LeanGLAD/coordinates_new.txt");
 }
 
@@ -214,11 +223,11 @@ void Game::UpdateTitle(float dt){
 }
 
 void Game::UpdateStageSelect(float dt){
-    shader.use();
-    glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+    // shader.use();
+    glClearColor(0.95f, 0.95f, 0.95f, 1.0f);
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
+    shader.use();
     stageSelector.handleInput();
     stageSelector.Draw(shader);
     camera.Follow(stageSelector.GetStageCubePosition(),dt);
@@ -238,8 +247,14 @@ void Game::UpdateStageSelect(float dt){
     shader2D.use();
     Sprite2D stageSelectText(stageSelectTexture->GetID(),stageSelectTexture->GetWidth(),stageSelectTexture->GetHeight());
     stageSelectText.SetHeightKeepAspect(0.2f, windowAspect);
-    stageSelectText.SetPosition({ 0.0f, 0.5f });
+    stageSelectText.SetPosition({ 0.0f, 0.7f });
     stageSelectText.Draw(shader2D);
+
+    // //文字
+    std::string  stageNumText= "Stage"+std::to_string(stageSelector.GetSelectedStageIndex()+1);
+    charTexture.RenderText(shaderChar,stageNumText,890.0f, 690.0f, 1.0f, glm::vec3(0.5, 0.8f, 0.2f));
+    glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(SCR_WIDTH), 0.0f, static_cast<float>(SCR_HEIGHT));
+    shaderChar.setMat4("projection",projection);
 }
 
 void Game::UpdatePlaying(float dt){

@@ -22,6 +22,7 @@ class Shader
         void use();
         //shader settings
         void setMat4(const std::string &name,glm::mat4 value);
+        void setVec3(const std::string &name,glm::vec3 value);
         // utility uniform functions
         void setBool(const std::string &name, bool value) const;   
         void setInt(const std::string &name, int value) const;   

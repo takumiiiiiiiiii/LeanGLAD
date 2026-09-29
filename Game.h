@@ -22,6 +22,7 @@
 #include "IrisTransition.h"
 #include "Sequencer.h"
 #include "Audio.h"
+#include "CharTexture.h"
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void scroll_callback(GLFWwindow* window, double xpos, double ypos);
 
@@ -53,6 +54,7 @@ class Game{
     float cameraFollowDistance = 10;
     Shader shader;
     Shader shader2D;
+    Shader shaderChar;
     BlockWorld blockWorld;
     //画像のミックス具合
     float mix;
@@ -84,6 +86,8 @@ class Game{
     VideoTexture videoTexture;
     //アイリスイン
     IrisTransition irisTransition;
+    //テキスト描画
+    CharTexture charTexture;
     //ゴール処理
     Sequencer goalSequencer;
     Audio audio;

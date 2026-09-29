@@ -14,7 +14,7 @@ set(IMGUI_DIR ${CMAKE_SOURCE_DIR}/external/imgui)
 if(APPLE)
     find_package(glfw3 REQUIRED)
     find_package(OpenCV REQUIRED CONFIG)
-    
+    find_package(Freetype REQUIRED)
 elseif(WIN32)
     add_subdirectory(external/glfw/glfw-3.4)
     find_package(OpenCV REQUIRED)
@@ -65,6 +65,7 @@ add_executable(OpenGLTest
     IrisTransition.cpp
     Sequencer.cpp
     Shapes/Sprite2D.cpp
+    CharTexture.cpp
 )
 if(APPLE AND OpenAL_CONFIG)
     target_compile_definitions(OpenGLTest PRIVATE LEANGLAD_OPENAL_SOFT)
@@ -75,12 +76,14 @@ target_include_directories(OpenGLTest PRIVATE
     ${IMGUI_DIR}
     ${IMGUI_DIR}/backends
     ${OpenCV_INCLUDE_DIRS}
+    ${FREETYPE_INCLUDE_DIRS}
 )
 if(APPLE)
     target_link_libraries(OpenGLTest PRIVATE
         glfw
         ${OpenCV_LIBS}
         OpenAL::OpenAL
+        Freetype::Freetype
         "-framework OpenGL"
     )
 elseif(WIN32)
