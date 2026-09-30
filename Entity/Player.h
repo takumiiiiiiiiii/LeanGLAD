@@ -52,6 +52,7 @@ public:
     void SetMoveSpeed(float speed);
     void SetTexture(GLuint id);
     void SetScale(glm::vec3 scale);
+    
     int getId() const { return id_; }
     glm::vec3 getCubemodeScale(){return cubeModeSize;}
     glm::vec3 getNormalScale(){return normalSize;}

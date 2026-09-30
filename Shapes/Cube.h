@@ -38,3 +38,4 @@ private:
     std::vector<glm::vec3> normals;
     std::vector<unsigned int> indices;     // 描画にもRay判定にも使う
 };
+

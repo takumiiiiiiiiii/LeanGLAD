@@ -13,11 +13,7 @@ void Goal::Update(float deltaTime){
     aabb.Set(centerPos,transform.GetScale());
     
 }
-bool Goal::CheckEnter(const AABB& playerAABB){
-    glm::vec3 centerPos = transform.GetPosition()+glm::vec3(0.0f,goalSize/2.0f,0.0f);
-    aabb.Set(centerPos,transform.GetScale());
-    return aabb.Intersects(playerAABB);
-}
+
 
 void Goal::setTexture(GLuint input_textureID){
     cube.SetTexture(input_textureID);
@@ -33,5 +29,11 @@ void Goal::Draw(Shader& shader)
 
 ObjectEvent  Goal::OnPlayerEnter(){
     return ObjectEvent::GoalReached;
+}
+
+bool Goal::CheckEnter(const AABB& playerAABB){
+    glm::vec3 centerPos = transform.GetPosition()+glm::vec3(0.0f,goalSize/2.0f,0.0f);
+    aabb.Set(centerPos,transform.GetScale());
+    return aabb.Intersects(playerAABB);
 }
 

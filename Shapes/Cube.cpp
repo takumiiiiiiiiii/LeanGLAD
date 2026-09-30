@@ -191,3 +191,4 @@ void Cube::RegisterCollisionAndStoreIndices(CollisionMesh& collision)
         );
     }
 }
+
