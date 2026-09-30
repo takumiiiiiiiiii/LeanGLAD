@@ -12,6 +12,8 @@ class Shader;
 class StageSelecter {
 public:
     StageSelecter();
+    
+    
     // ステージの検出と管理
     void detectStages(const std::string& folderPath);
     void handleInput();

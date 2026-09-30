@@ -54,7 +54,7 @@ void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 
 
 Game::Game()
-    : state(GameState::StageSelect),
+    : state(GameState::Title),
     player(collisionmesh,Transform(), glm::vec3(1.0f)),
 
       blockWorld(collisionmesh,1.0),
@@ -252,7 +252,7 @@ void Game::UpdateStageSelect(float dt){
 
     // //文字
     std::string  stageNumText= "Stage"+std::to_string(stageSelector.GetSelectedStageIndex()+1);
-    charTexture.RenderText(shaderChar,stageNumText,890.0f, 690.0f, 1.0f, glm::vec3(0.5, 0.8f, 0.2f));
+    charTexture.RenderText(shaderChar,stageNumText,890.0f, 690.0f, 1.0f, glm::vec3(78.0/255.0f, 170.0/255.0f, 232.0f/255.0f));
     glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(SCR_WIDTH), 0.0f, static_cast<float>(SCR_HEIGHT));
     shaderChar.setMat4("projection",projection);
 }
