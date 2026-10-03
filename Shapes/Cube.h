@@ -24,7 +24,6 @@ public:
     void SetScale(glm::vec3 scale);
     void SetTranformPosition(glm::vec3 transformPosition);
     glm::vec3 GetScale();
-    bool CheckEnter(const AABB& inputAABB) override;
 private:
     GLuint VAO;
     GLuint VBO;

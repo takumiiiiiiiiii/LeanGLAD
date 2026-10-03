@@ -26,18 +26,19 @@ public:
 
     void SetActive(bool active);
     bool IsActive() const;
-    virtual bool CheckEnter(const AABB& playerAABB)
-    {
-        return false;
-    }
+    
+    
     virtual ObjectEvent OnPlayerEnter()
     {
         return ObjectEvent::None;
     }
     virtual void Update(float deltaTime);
     virtual void Draw(Shader& shader);
+    virtual AABB GetAABB() const;
+    bool CheckEnter(const AABB& other) const;
 
 protected:
+    virtual AABB BuildAABB() const;
     Transform transform;
 
 private:

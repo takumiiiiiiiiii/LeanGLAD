@@ -4,13 +4,13 @@
 #include <iostream>
 #include <cmath>
 
-Player::Player(CollisionMesh& groundCollision,const Transform& initialTransform, glm::vec3 size)
+Player::Player(CollisionMesh& groundCollision,BlockWorld& BlockWorld,const Transform& initialTransform, glm::vec3 size)
     : Object(initialTransform),
     cube(1.0f),
     cubeModeSize(size),
     normalSize(size - glm::vec3(kPlayerNormalSizeReduction)),
       moveSpeed(6.0f),
-      groundCollision(groundCollision),
+      collisionMesh(groundCollision),
       id_(next_id_++)
 {
     this->size = size;
@@ -58,11 +58,11 @@ void Player::MoveWithCameraOrientation(Camera& camera, float deltaTime)
 
 
 void Player::JumpInput(){
-    GroundHitInfo ground = CheckGroundCube();
-    if(Input::IsJumpJustPressed()&& ground.grounded){
+
+    if(Input::IsJumpJustPressed()&& groundHitInfo.grounded){
         isCanJump = true;
     }
-    if (ground.grounded && kinematics.velocity.y <= 0.0f)
+    if ( groundHitInfo.grounded && kinematics.velocity.y <= 0.0f)
     {
         isJumpimg = false;
     }
@@ -97,7 +97,6 @@ void Player::TrunBlock(bool isBlock,BlockWorld& blockWorld,float deltaTime){
         kinematics.acceleration = glm::vec3 (0.0);
         kinematics.velocity= glm::vec3 (0.0);
         cube.SetScale(size);
-        
         transform.SetPosition(glm::mix(transform.GetPosition(),blockWorld.SnapToGrid(transform.GetPosition(),cubeModeSize),alphaPos));
     }else{
         constexpr float Smoothness = 40.0f;
@@ -110,20 +109,28 @@ void Player::TrunBlock(bool isBlock,BlockWorld& blockWorld,float deltaTime){
 }
 
 //重力
-void Player::UpdateGravity(float deltaTime){
-    glm::vec3 movement(0.0f);
-    transform.Translate(movement*deltaTime);
+void Player::UpdateGravity(){
+    kinematics.acceleration.y = gravity;
 }
-//物理形のアップデート
+
+
+//AA
+AABB Player::MakeAABB(const glm::vec3& position, const glm::vec3& size) const
+{
+    AABB box;
+    box.Set(position, size);
+    return box;
+}
+
+//物理のアップデート
 void Player::UpdatePhysics(float fixcedDeltaTime){
-    GroundHitInfo ground = CheckGroundCube();
-    CeilingHitInfo court = CheckCeilingCube();
+   
     glm::vec3 curPos = transform.GetPosition();
 
-    if(court.courtyarded){
+    if(ceilingHitInfo.courtyarded){
         if(!isCourtyarded_prev){
             kinematics.velocity.y = 0.0f;
-            curPos.y = court.point.y-size.y/2.0f;
+           
         }
         if(kinematics.velocity.y>0.0f){
             kinematics.velocity.y = 0.0f;
@@ -132,33 +139,37 @@ void Player::UpdatePhysics(float fixcedDeltaTime){
 
     bool isFalling = kinematics.velocity.y<=0;//落下中かどうか
     //地面に接地しているかどうか
-    if (ground.grounded && isFalling) {
+    if (groundHitInfo.grounded && isFalling) {
         isJumpimg = false;
         kinematics.velocity.y = 0.0f;
         kinematics.acceleration.y = 0.0f;
-        curPos.y = ground.point.y + size.y / 2.0f;
-    } else {
-        
-        kinematics.acceleration.y = gravity;
     }
+    kinematics.acceleration.y = gravity;
 
     Jump();
     kinematics.Integrate(fixcedDeltaTime);
     kinematics.velocity.y = std::max(kinematics.velocity.y, -maxFallSpeed);
-    glm::vec3 resolved = ResolveHorizontalMovement(curPos, pendingMove);
-    curPos.x += resolved.x;
-    curPos.z += resolved.z;
-    curPos.y += kinematics.velocity.y;
+    pendingMove+=kinematics.velocity;
+    // glm::vec3 resolved = ResolveWallCollision(curPos,pendingMove);
+    MoveWithCollision(pendingMove,curPos,size/2.0f);
+
+    // curPos.x += pendingMove.x;
+    // curPos.z += pendingMove.z;
+    // curPos.y += pendingMove.y;
+    aabb = MakeAABB(curPos,size/2.0f);
+    // CollisionAABB(aabb,curPos);
 
     transform.SetPosition(curPos);
+    
     //AABB用の判定をアップデート
-    glm::vec3 centerpos = transform.GetPosition()+glm::vec3(0.0f,size.y/2.0f,0.0f);
-    aabb.Set(centerpos,cube.GetScale());
+    // glm::vec3 centerpos = transform.GetPosition()+glm::vec3(0.0f,size.y/2.0f,0.0f);
+    // aabb.Set(centerpos,cube.GetScale());
     //移動差分をリセット
     pendingMove = glm::vec3(0.0f); // 次フレーム用にリセット
-    UpdateGravity(fixcedDeltaTime);
-    isCourtyarded_prev = court.courtyarded;
+    isCourtyarded_prev = ceilingHitInfo.courtyarded;
 }
+
+
 //ポジション
 void Player::SetPosition(const glm::vec3& pos)
 {
@@ -207,7 +218,7 @@ GroundHitInfo Player::CheckGroundCube(){
         float dist;
         glm::vec3 normal;
         
-        if (groundCollision.raycast(origin, dir, dist, normal)) {
+        if (collisionMesh.raycast(origin, dir, dist, normal)) {
             float distFromFeet = dist - rayOriginOffset;
             if(distFromFeet <= groundedThreshold){
                 info.grounded = true;
@@ -221,6 +232,122 @@ GroundHitInfo Player::CheckGroundCube(){
     info.grounded = false;
     return info;
 }
+
+// axis: 0=X, 1=Y, 2=Z
+// 戻り値: 何かに当たったか
+bool Player::MoveAxis(int axis, float amount, glm::vec3& center, const glm::vec3& half)
+{
+    center[axis] += amount;
+    if (amount == 0.0f) return false;
+
+    const float eps = 0.001f;  // 壁に張り付かないための隙間
+    bool hit = false;
+
+    AABB box(center - half, center + half); 
+    auto hitBlocks = blockWorld->GetOverlappingBlocks(box);//時期にあたっているボックス全てを返す
+
+    for (PlacedBlock* block : hitBlocks) {
+        AABB blockAABB = block->object->GetAABB();
+        const glm::vec3 blockMin = blockAABB.GetMin();
+        const glm::vec3 blockMax = blockAABB.GetMax();
+
+        // 前のブロックで動いた分を反映して、本当に重なっているか再確認(厳密な不等号)
+        const glm::vec3 playerMin = center - half;
+        const glm::vec3 playerMax = center + half;
+        if (playerMax.x <= blockMin.x || playerMin.x >= blockMax.x ||
+            playerMax.y <= blockMin.y || playerMin.y >= blockMax.y ||
+            playerMax.z <= blockMin.z || playerMin.z >= blockMax.z) continue;
+
+        hit = true;
+        if (amount > 0.0f) {
+            // +方向へ動いていた → ブロックの手前(min側)に止める
+            center[axis] = blockMin[axis] - half[axis] - eps;
+            if (axis == 1) {
+                ceilingHitInfo.courtyarded = true;
+                ceilingHitInfo.point = blockMin;
+            }
+        } else {
+            // -方向へ動いていた → ブロックの向こう側(max側)に止める
+            center[axis] = blockMax[axis] + half[axis] + eps;
+            if (axis == 1) {
+                groundHitInfo.grounded = true;
+                groundHitInfo.point = blockMax;
+            }
+        }
+    }
+    return hit;
+}
+
+void Player::MoveWithCollision(const glm::vec3& delta, glm::vec3& center, const glm::vec3& half)
+{
+    groundHitInfo.grounded = false;
+    ceilingHitInfo.courtyarded = false;
+
+    if (MoveAxis(1, delta.y, center, half)) velocity.y = 0.0f;  // Yを先に解決
+    if (MoveAxis(0, delta.x, center, half)) velocity.x = 0.0f;
+    if (MoveAxis(2, delta.z, center, half)) velocity.z = 0.0f;
+}
+
+
+
+void Player::CollisionAABB(AABB inputAABB, glm::vec3& outPosition)
+{
+    auto hitBlocks = blockWorld->GetOverlappingBlocks(inputAABB);
+    groundHitInfo.grounded = false;
+    ceilingHitInfo.courtyarded = false;
+
+    // プレイヤーの半サイズと中心(押し戻しのたびに更新していく)
+    const glm::vec3 half   = (inputAABB.GetMax() - inputAABB.GetMin()) * 0.5f;
+    glm::vec3       center = inputAABB.GetCenter();
+
+    for (PlacedBlock* block : hitBlocks) {
+        AABB blockAABB = block->object->GetAABB();
+        const glm::vec3 bMin    = blockAABB.GetMin();
+        const glm::vec3 bMax    = blockAABB.GetMax();
+        const glm::vec3 bCenter = blockAABB.GetCenter();
+
+        // 前のブロックで押し戻された位置を反映した最新のAABB
+        const glm::vec3 pMin = center - half;
+        const glm::vec3 pMax = center + half;
+
+        // 各軸の重なり量(0以下なら、この軸で離れている=もう当たっていない)
+        const float overlapX = std::min(pMax.x, bMax.x) - std::max(pMin.x, bMin.x);
+        const float overlapY = std::min(pMax.y, bMax.y) - std::max(pMin.y, bMin.y);
+        const float overlapZ = std::min(pMax.z, bMax.z) - std::max(pMin.z, bMin.z);
+        if (overlapX <= 0.0f || overlapY <= 0.0f || overlapZ <= 0.0f) continue;
+
+        // 各軸の押し戻し量(符号つき)。ブロックの中心との位置関係で向きを決める
+        const float pushX = (center.x < bCenter.x) ? -(pMax.x - bMin.x) :  (bMax.x - pMin.x);
+        const float pushY = (center.y < bCenter.y) ? -(pMax.y - bMin.y) :  (bMax.y - pMin.y);
+        const float pushZ = (center.z < bCenter.z) ? -(pMax.z - bMin.z) :  (bMax.z - pMin.z);
+
+        const float ax = std::fabs(pushX);
+        const float ay = std::fabs(pushY);
+        const float az = std::fabs(pushZ);
+
+        // めり込みが最も小さい軸だけで押し戻す
+        if (ay <= ax && ay <= az) {
+            center.y += pushY;
+            if (pushY > 0.0f) {                 // 上に押し出された = 足元に接触
+                groundHitInfo.grounded = true;
+                groundHitInfo.point    = bMax;
+            } else {                            // 下に押し出された = 頭が接触
+                ceilingHitInfo.courtyarded = true;
+                ceilingHitInfo.point       = bMin;
+            }
+        }
+        else if (ax <= az) {
+            center.x += pushX;
+        }
+        else {
+            center.z += pushZ;
+        }
+    }
+
+    outPosition = center;
+}
+
+
 
 //天井とのコリジョン
 CeilingHitInfo Player::CheckCeilingCube(){
@@ -241,7 +368,7 @@ CeilingHitInfo Player::CheckCeilingCube(){
         //xがどっちの方向か
         float dist; 
         glm::vec3 normal;
-        if (groundCollision.raycast(origin, dir, dist, normal)) {
+        if (collisionMesh.raycast(origin, dir, dist, normal)) {
             float distFromFeet = dist - rayOriginOffset;
             if(distFromFeet <= groundedThreshold){
                 info.courtyarded = true;
@@ -284,7 +411,7 @@ glm::vec3 Player::ResolveWallCollision(const glm::vec3& currentPos, const glm::v
             //xがどっちの方向か
             glm::vec3 dir(result.x > 0.0f ? 1.0f : -1.0f, 0.0f, 0.0f);
             float dist; glm::vec3 normal;
-            if (groundCollision.raycast(RayOrigin, dir, dist, normal)) {
+            if (collisionMesh.raycast(RayOrigin, dir, dist, normal)) {
                 //壁との距離を求める
                 float maxAllowed = dist - half.x - wallSkin;
                 if (maxAllowed < std::abs(result.x)) {
@@ -300,7 +427,7 @@ glm::vec3 Player::ResolveWallCollision(const glm::vec3& currentPos, const glm::v
         if (std::abs(result.z) > 0.0001f) {
             glm::vec3 dir(0.0f, 0.0f, result.z > 0.0f ? 1.0f : -1.0f);
             float dist; glm::vec3 normal;
-            if (groundCollision.raycast(RayOrigin, dir, dist, normal)) {
+            if (collisionMesh.raycast(RayOrigin, dir, dist, normal)) {
                 float maxAllowed = dist - half.z - wallSkin;
                 if (maxAllowed < std::abs(result.z)) {
                     result.z = std::max(0.0f, maxAllowed) * (result.z > 0.0f ? 1.0f : -1.0f);
@@ -310,10 +437,4 @@ glm::vec3 Player::ResolveWallCollision(const glm::vec3& currentPos, const glm::v
     }
 
     return result;
-}
-glm::vec3 Player::ResolveHorizontalMovement(const glm::vec3& currentPos, glm::vec3 desiredDelta) const
-{
-    desiredDelta = ResolveWallCollision(currentPos, desiredDelta);
-
-    return desiredDelta;
 }

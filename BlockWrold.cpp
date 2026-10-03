@@ -483,3 +483,23 @@ ObjectEvent BlockWorld::CheckEnter(
     }
     return ObjectEvent::None;
 }
+
+    //入力AABBにあたっている全てのオブジェクトを取得
+// BlockWrold.cpp
+std::vector<PlacedBlock*> BlockWorld::GetOverlappingBlocks(
+    const AABB& playerAABB)
+{
+    std::vector<PlacedBlock*> hits;
+
+    for (auto& block : blocks)
+    {
+        if (!block.isShown || !block.object)
+            continue;
+        if (block.objectType=="Goal")
+            continue;
+        if (block.object->CheckEnter(playerAABB))
+            hits.push_back(&block);
+    }
+
+    return hits;
+}

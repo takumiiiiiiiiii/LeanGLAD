@@ -13,7 +13,6 @@ class Goal : public Object{
         void Draw(Shader& shader) override;
         ObjectEvent OnPlayerEnter()override;
         void setTexture(GLuint input_textureID);
-        bool CheckEnter(const AABB& playerAABB) override;
     private:
     float goalSize;
     Cube cube;

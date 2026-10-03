@@ -142,11 +142,7 @@ void Cube::SetScale(glm::vec3 scale) {
 glm::vec3 Cube::GetScale(){
     return transform.GetScale();
 }
-bool Cube::CheckEnter(const AABB& inputAABB){
-    glm::vec3 centerPos = transform.GetPosition();
-    aabb.Set(centerPos,transform.GetScale());
-    return aabb.Intersects(inputAABB);
-}
+
 void Cube::RegisterCollision(CollisionMesh& collision) const
 {
     glm::mat4 model = transform.GetModelMatrix();

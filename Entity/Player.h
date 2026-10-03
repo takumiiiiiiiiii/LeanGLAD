@@ -11,6 +11,7 @@
 #include "../Phythiks/Kinematics.h"
 #include "../Collision/AABB.h"
 
+class BlockWorld;
 //Shaderクラスの前方宣言
 constexpr float G = 9.81;
 constexpr float kPlayerNormalSizeReduction = 0.2f;
@@ -32,7 +33,7 @@ class Player : public Object
 {
 public:
 
-    explicit Player(CollisionMesh& groundCollision,const Transform& initialTransform = Transform(), glm::vec3 size = glm::vec3(1.0f));
+    explicit Player(CollisionMesh& groundCollision,BlockWorld& blockWorld,const Transform& initialTransform = Transform(), glm::vec3 size = glm::vec3(1.0f));
     void Update(float deltaTime) override;
     void Draw(Shader& shader) override;
 
@@ -41,9 +42,11 @@ public:
     void JumpInput();
     void Jump();
     void TrunBlock(bool isBlock,BlockWorld& blockWorld,float deltaTime);
+    
+    
 
     //物理
-    void UpdateGravity(float deltaTime);
+    void UpdateGravity();
     void UpdatePhysics(float fixcedDeltaTime);
 
     //ゲッター・セッター
@@ -52,13 +55,16 @@ public:
     void SetMoveSpeed(float speed);
     void SetTexture(GLuint id);
     void SetScale(glm::vec3 scale);
+    void SetblockWorld(BlockWorld* inputBlockWorld){blockWorld = inputBlockWorld;}  
     
     int getId() const { return id_; }
     glm::vec3 getCubemodeScale(){return cubeModeSize;}
     glm::vec3 getNormalScale(){return normalSize;}
     AABB getAABB() const { return aabb; } // AABBを返す
+    bool getIsBlock() {return isBlock;}
 
 private:
+    AABB MakeAABB(const glm::vec3& position, const glm::vec3& size) const;
     //固有ID
     static inline int next_id_ = 1; // C++17以降はinline初期化が可能
     const int id_;                  // オブジェクト固有のID（変更不可にするためconst）
@@ -66,14 +72,23 @@ private:
     bool isBlock = false;
     //地面関連
 
+    //壁とのコリジョン
     glm::vec3 ResolveWallCollision(const glm::vec3& currentPos,const glm::vec3& desiredDelta) const;
-    glm::vec3 ResolveHorizontalMovement(const glm::vec3& currentPos,glm::vec3 desiredDelta) const;
+   
     //床とのコリジョン
     GroundHitInfo CheckGroundCube();
     //天井とのコリジョン
     CeilingHitInfo CheckCeilingCube();
-    CollisionMesh& groundCollision; // 地面のCollisionMeshへの参照
+
+    void CollisionAABB(AABB inputAABB,glm::vec3& inputPosition);
+    bool MoveAxis(int axis, float amount, glm::vec3& center, const glm::vec3& half);
+    void MoveWithCollision(const glm::vec3& delta, glm::vec3& center, const glm::vec3& half);
+    CollisionMesh& collisionMesh; // 地面のCollisionMeshへの参照
+    BlockWorld* blockWorld = nullptr; // BlockWorldへのポインタ（必要に応じて使用）
+
     glm::vec3 velocity{0.0f};
+
+    //床とのコリジョン
 
 
     //Ray関連
@@ -92,11 +107,15 @@ private:
     glm::vec3 pendingMove{0.0f};
     const float wallSkin = 0.005f;
     const float edgeCheckThreshold = 0.2f;
-    
+
     //サイズ
     glm::vec3 size{0.0f};
     glm::vec3 cubeModeSize;
     glm::vec3 normalSize;
+
+    //
+    GroundHitInfo groundHitInfo;
+    CeilingHitInfo ceilingHitInfo;
 
     //AABB
     AABB aabb;

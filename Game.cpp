@@ -54,10 +54,9 @@ void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 
 
 Game::Game()
-    : state(GameState::Title),
-    player(collisionmesh,Transform(), glm::vec3(1.0f)),
-
+    : state(GameState::StageSelect),
       blockWorld(collisionmesh,1.0),
+      player(collisionmesh,blockWorld,Transform(), glm::vec3(1.0f)),
     shader(
           "../Shaders/VertexShader.SHADER",
           "../Shaders/FragmentShader.SHADER"
@@ -117,6 +116,7 @@ void Game::Initialize()
     shader.use();
     shader.setInt("texture1",0);
     shader.setInt("texture2",1);
+    player.SetblockWorld(&blockWorld);
     //文字シェーダー
     // shaderChar.use();
     // glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(SCR_WIDTH), 0.0f, static_cast<float>(SCR_HEIGHT));
@@ -125,6 +125,7 @@ void Game::Initialize()
     stageSelector.detectStages("/Users/x23029xx/Documents/GitHub/LeanGLAD/Stages");
     stageSelector.SetCubesTexture(cubeTexture->GetID());
     charTexture.Init();
+    
     // blockWorld.LoadCubeStateFromFile("/Users/x23029xx/Documents/GitHub/LeanGLAD/coordinates_new.txt");
 }
 
@@ -264,10 +265,6 @@ void Game::UpdatePlaying(float dt){
         state = GameState::Editor;
     }
     if(Input::IsBecomeBlockJustPressed()){
-        //ブロックセレクトに入った時
-        if(!isBlocksSlectPrev){
-            // selectCube = player.GetPosition();
-        }
         isBlocksSlect = !isBlocksSlect;
     }
     shader.use();
@@ -339,6 +336,7 @@ void Game::UpdatePlaying(float dt){
     isGoalPrev = isGoal;
     if(isBlocksSlect){
         if(!isBlocksSlectPrev){
+            blockWorld.DeleteBlockSelected(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale()),"Cube");
             std::cout << "isBlockSelectPrev" << std::endl;
             selectPlacedBlock = blockWorld.PlaceBlock(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale()), "Cube", player.getCubemodeScale(), false);
         }
@@ -407,10 +405,13 @@ void Game::UpdatePlaying(float dt){
             blockWorld.DeleteBlockSelected(player.GetPosition(),"Cube");
             //
             if(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale())!=selectPlacedBlock->position){
-                blockWorld.PlaceBlock(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale()), "Cube", player.getCubemodeScale(), true);
-                player.SetPosition(selectPlacedBlock->position); 
-                player.SetScale(selectPlacedBlock->objectSize);
+                glm::vec3 selectBlockPos = selectPlacedBlock->position;
+                glm::vec3 selectBlockSize = selectPlacedBlock->objectSize;
                 blockWorld.DeleteBlockSelected(selectPlacedBlock->position,"Cube");
+                blockWorld.PlaceBlock(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale()), "Cube", player.getCubemodeScale(), true);
+                player.SetPosition(selectBlockPos); 
+                player.SetScale(selectBlockSize);
+                
             }
         }
         isBlocksSlectPrev = false;
@@ -487,7 +488,9 @@ void Game::FixcedUpdate(float delta_Time){
     while(accumulator >= fixedDeltaTime){
         // ここで状態の更新やプレイヤのUpdateを固定時間で行う
         if(state == GameState::Playing){
-            player.UpdatePhysics(fixedDeltaTime);
+            if(!isBlocksSlect){
+                player.UpdatePhysics(fixedDeltaTime);
+            }
         }
         accumulator -= fixedDeltaTime;
     }

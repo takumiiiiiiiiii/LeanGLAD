@@ -18,7 +18,7 @@ public:
     void SetTexture(GLuint textureID);
     void Draw(Shader& shader) override;
     void RegisterCollision(CollisionMesh& collision) const; 
-    bool CheckEnter(const AABB& inputAABB) override;
+    AABB BuildAABB() const override;
 private:
     GLuint VAO;
     GLuint VBO;

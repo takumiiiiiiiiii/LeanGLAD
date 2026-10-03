@@ -34,3 +34,20 @@ void Object::Update(float)
 void Object::Draw(Shader&)
 {
 }
+
+AABB Object::GetAABB() const
+{
+    return BuildAABB();
+}
+
+bool Object::CheckEnter(const AABB& other) const
+{
+    return GetAABB().Intersects(other);
+}
+
+AABB Object::BuildAABB() const
+{
+    AABB bounds;
+    bounds.Set(transform.GetPosition(), transform.GetScale());
+    return bounds;
+}

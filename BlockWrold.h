@@ -87,6 +87,8 @@ public:
     std::vector<ParsedBlockData> readBlockDataFromFile(const std::string& filepath) const;
 
     bool LoadCubeStateFromFile(const std::string& filepath);
+    //入力AABBにあたっている全てのオブジェクトを取得
+    std::vector<PlacedBlock*> GetOverlappingBlocks(const AABB& playerAABB);
 private:
     PlacedBlock*  SetObj(const glm::vec3& worldPos,const std::string& objectType,const glm::vec3& objectSize,bool isShown);
     bool IsOccupied(const glm::vec3& worldPos) const;
