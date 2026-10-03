@@ -60,6 +60,7 @@ public:
     glm::vec3 SnapToGrid(const glm::vec3& worldPos,const glm::vec3 gridScale)const;
     //選択した座標にブロックが存在するか
     bool CheckBlockSelectedPos(const glm::vec3& Pos)const;
+    bool CheckBlockSelectedAABB(const AABB aabb)const;
     //座標のブロックを削除
     bool DeleteBlockSelected(const glm::vec3& Pos,const std::string& objectName);
     //全てのブロックを削除

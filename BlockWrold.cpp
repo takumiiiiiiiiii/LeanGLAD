@@ -32,7 +32,6 @@ glm::vec3 BlockWorld::SnapToGrid(const glm::vec3& worldPos,const glm::vec3 gridS
 };
 //選択した座標にブロックが存在するか
 bool BlockWorld::CheckBlockSelectedPos(const glm::vec3& Pos)const{
-    glm::vec3 blockCellPos;
     //選択ポイントのAABBを作成(AABBのサイズ自体は極小)
     AABB selectAABB;
     selectAABB.Set(Pos,glm::vec3 (0.1,0.1,0.1));
@@ -45,6 +44,19 @@ bool BlockWorld::CheckBlockSelectedPos(const glm::vec3& Pos)const{
         }
     }
     return false;
+}
+bool BlockWorld::CheckBlockSelectedAABB(const AABB aabb)const{
+    std::vector<PlacedBlock*> hits;
+
+    for (auto& block : blocks)
+    {
+        if (!block.isShown || !block.object)
+            continue;
+        if (block.objectType=="Goal")
+            continue;
+        if (block.object->CheckEnter(aabb))
+            return true;
+    }
 }
 //選択したブロックを削除
 bool BlockWorld::DeleteBlockSelected(
