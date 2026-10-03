@@ -356,23 +356,39 @@ void Game::UpdatePlaying(float dt){
 
         glm::vec3 cameraUp = camera.Up;
         glm::vec3 Up = {0.0,1.0,0.0};
+        glm::vec3 Down = {0.0,-1.0,0.0};
+        glm::vec3 verticalAABBSize = {1.0,0.0,1.0};
 
         glm::vec3 movement(0.0f);
-        // std::cout << selectBlock->position.x << " " ;
-        // std::cout << selectBlock->position.y << " " ;
-        // std::cout << selectBlock->position.z << std::endl;
-        
-        //ブロックの上か下にブロックがある場合は上下移動を優先する　
-        glm::vec3 isUpBlock = blockWorld.SnapToGrid(selectPlacedBlock->position+Up*selectPlacedBlock->objectSize,glm::vec3(1.0));
-        glm::vec3 isDownBlock = blockWorld.SnapToGrid(selectPlacedBlock->position-Up*selectPlacedBlock->objectSize,glm::vec3(1.0));
+        //選択しているブロック座標
+        glm::vec3 selectBlockPos = selectPlacedBlock->position;
+        glm::vec3 selectBlockSize = selectPlacedBlock->objectSize;
+        glm::vec3 selectBlockSizeHalf = selectBlockSize/2.0f;
+        float blockMinSizeHalf = 0.5f;
+        float aabbPadding = 0.95;
+        //
+        glm::vec3 selectBlockPosUp = selectBlockPos + (selectBlockSizeHalf  + blockMinSizeHalf) *Up;
+        glm::vec3 selectBlockPosDown = selectBlockPos + (selectBlockSizeHalf  + blockMinSizeHalf) *Down;
+        AABB UpBlockAABB,DownBlockAABB;
+        //選択ブロックのaabb
+        UpBlockAABB.Set(selectBlockPosUp,selectBlockSize*verticalAABBSize*aabbPadding);
+        DownBlockAABB.Set(selectBlockPosDown,selectBlockSize*verticalAABBSize*aabbPadding);
 
+        bool isUpBlock = blockWorld.CheckBlockSelectedAABB(UpBlockAABB);
+        bool isDownBlock = blockWorld.CheckBlockSelectedAABB(DownBlockAABB);
+
+
+        //ブロックの上か下にブロックがある場合は上下移動を優先する　
+        // glm::vec3 isUpBlock = blockWorld.SnapToGrid(selectPlacedBlock->position+Up*selectPlacedBlock->objectSize,glm::vec3(1.0));
+        // bool isUpBlock =  blockWorld.CheckBlockSelectedAABB()
         //ブロックの上か下にブロックがある場合は上下移動を優先する
-        if(blockWorld.CheckBlockSelectedPos(isUpBlock)||blockWorld.CheckBlockSelectedPos(isDownBlock)){
+        std::cout << isDownBlock << std::endl;
+        if(isUpBlock||isDownBlock){
             movement += Up*Input::GetJustMoveInput().y;
-            if(!blockWorld.CheckBlockSelectedPos(isUpBlock)&&movement.y>0){//上にブロックがない場合は上に移動できる
+            if(!isUpBlock&&movement.y>0){//上にブロックがない場合は奥に
                 movement.y = 0;
                 movement += front*Input::GetJustMoveInput().y;
-            }else if(!blockWorld.CheckBlockSelectedPos(isDownBlock)&&movement.y<0){//下にブロックがない場合は下に移動できる
+            }else if(!isDownBlock&&movement.y<0){//下にブロックがない場合は手前に移動できる
                 
                 movement.y = 0;
                 movement += front*Input::GetJustMoveInput().y;
@@ -380,20 +396,28 @@ void Game::UpdatePlaying(float dt){
         }else{
             movement += front*Input::GetJustMoveInput().y;
         }
-
+        
         movement += right*Input::GetJustMoveInput().x;
 
-        //プレイヤーの移動方向の座標
-        glm::vec3 movePos=blockWorld.SnapToGrid(selectPlacedBlock->position +movement*selectPlacedBlock->objectSize,glm::vec3(1.0));
-        // std::cout << movePos.x << " ";
-        // std::cout << movePos.y << " ";
-        // std::cout << movePos.z << std::endl;
+        //入力した移動先のaabbを感知
+        glm::vec3 selectBlockPosMovement = selectBlockPos + (selectBlockSizeHalf  + blockMinSizeHalf) *movement;
+        // std::cout << movement.x << " ";
+        // std::cout << movement.y << " ";
+        // std::cout << movement.z << std::endl;
+        glm::vec3 movementSize = glm::vec3(1) - glm::abs(movement);
+        AABB movementBlockAABB;
+        movementBlockAABB.Set(selectBlockPosMovement,selectBlockSize*movementSize*aabbPadding);
         //移動方向にブロックがあるか
-        if(blockWorld.CheckBlockSelectedPos(movePos)&&movePos!=selectPlacedBlock->position){
-            std::cout << "isBlock" << std::endl;
-            selectPlacedBlock= blockWorld.GetBlockSelected(movePos);
-            
+        auto hitBlocks = blockWorld.GetOverlappingBlocks(movementBlockAABB);
+        for (PlacedBlock* block : hitBlocks) {
+            if (block->objectType!="Cube") continue;
+            selectPlacedBlock= block;
         }
+        // if(blockWorld.CheckBlockSelectedPos(movePos)&&movePos!=selectPlacedBlock->position){
+        //     std::cout << "isBlock" << std::endl;
+        //     selectPlacedBlock= blockWorld.GetBlockSelected(movePos);
+            
+        // }
         camera.Follow(selectPlacedBlock->position,dt);
         camera.FollowRotate(selectPlacedBlock->position, 100.0,dt);
         isBlocksSlectPrev = true;

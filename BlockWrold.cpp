@@ -50,9 +50,11 @@ bool BlockWorld::CheckBlockSelectedAABB(const AABB aabb)const{
 
     for (auto& block : blocks)
     {
-        if (!block.isShown || !block.object)
+        if (!block.object)
             continue;
         if (block.objectType=="Goal")
+            continue;
+        if (block.objectType!="Cube")
             continue;
         if (block.object->CheckEnter(aabb))
             return true;
@@ -505,7 +507,7 @@ std::vector<PlacedBlock*> BlockWorld::GetOverlappingBlocks(
 
     for (auto& block : blocks)
     {
-        if (!block.isShown || !block.object)
+        if (!block.object)
             continue;
         if (block.objectType=="Goal")
             continue;
