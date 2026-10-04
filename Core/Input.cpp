@@ -27,8 +27,6 @@ void Input::SetWindow(GLFWwindow* w)
     window = w;
 }
 
-
-
 // ★毎フレームのループ先頭（glfwPollEventsの直後）で必ず呼び出す
 void Input::Update()
 {
@@ -81,7 +79,7 @@ void Input::Update()
             }
             for (int b = 0; b < std::min(buttonCount, 10); ++b)
             {
-                std::cout << " [" << b << "]=" << (int)buttons[b];
+                // std::cout << " [" << b << "]=" << (int)buttons[b];
             }
             std::cout << std::endl;
         }
@@ -253,7 +251,7 @@ StickInput Input::GetLeftStickInput()
 
 StickInput Input::GetLeftStickJustInput()
 {
-   const float deadzone = 0.68f;
+   const float deadzone = 0.88f;
 
     StickInput current = currentLeftStick;
     float currentLen = std::sqrt(current.x * current.x + current.y * current.y);

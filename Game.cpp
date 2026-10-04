@@ -382,7 +382,6 @@ void Game::UpdatePlaying(float dt){
         // glm::vec3 isUpBlock = blockWorld.SnapToGrid(selectPlacedBlock->position+Up*selectPlacedBlock->objectSize,glm::vec3(1.0));
         // bool isUpBlock =  blockWorld.CheckBlockSelectedAABB()
         //ブロックの上か下にブロックがある場合は上下移動を優先する
-        std::cout << isDownBlock << std::endl;
         if(isUpBlock||isDownBlock){
             movement += Up*Input::GetJustMoveInput().y;
             if(!isUpBlock&&movement.y>0){//上にブロックがない場合は奥に
@@ -396,14 +395,16 @@ void Game::UpdatePlaying(float dt){
         }else{
             movement += front*Input::GetJustMoveInput().y;
         }
-        
-        movement += right*Input::GetJustMoveInput().x;
-
+        if(abs(Input::GetJustMoveInput().y)<abs(Input::GetJustMoveInput().x)){
+            movement.y = 0;
+            movement += right*Input::GetJustMoveInput().x;
+        }
+  
         //入力した移動先のaabbを感知
         glm::vec3 selectBlockPosMovement = selectBlockPos + (selectBlockSizeHalf  + blockMinSizeHalf) *movement;
-        // std::cout << movement.x << " ";
-        // std::cout << movement.y << " ";
-        // std::cout << movement.z << std::endl;
+        std::cout << movement.x << " ";
+        std::cout << movement.y << " ";
+        std::cout << movement.z << std::endl;
         glm::vec3 movementSize = glm::vec3(1) - glm::abs(movement);
         AABB movementBlockAABB;
         movementBlockAABB.Set(selectBlockPosMovement,selectBlockSize*movementSize*aabbPadding);
