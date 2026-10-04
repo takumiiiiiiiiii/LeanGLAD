@@ -54,7 +54,7 @@ void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 
 
 Game::Game()
-    : state(GameState::StageSelect),
+    : state(GameState::Title),
       blockWorld(collisionmesh,1.0),
       player(collisionmesh,blockWorld,Transform(), glm::vec3(1.0f)),
     shader(
@@ -419,7 +419,8 @@ void Game::UpdatePlaying(float dt){
             
         // }
         camera.Follow(selectPlacedBlock->position,dt);
-        camera.FollowRotate(selectPlacedBlock->position, 100.0,dt);
+        camera.FollowRotateSnap(selectPlacedBlock->position, dt);
+        // camera.FollowRotate(selectPlacedBlock->position, 100.0,dt);
         isBlocksSlectPrev = true;
     }else{
          
@@ -441,7 +442,7 @@ void Game::UpdatePlaying(float dt){
         isBlocksSlectPrev = false;
         //カメラ関連
         camera.Follow(player.GetPosition(),dt);
-        camera.FollowRotate(player.GetPosition(), 100.0,dt);
+        camera.FollowRotateSnap(player.GetPosition(), dt);
         
         if(!irisTransition.IsPlaying()){
             player.MoveWithCameraOrientation(camera,dt);

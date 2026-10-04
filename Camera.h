@@ -69,6 +69,7 @@ class Camera
         void UpdateCameraVectors(const glm::vec3& offset);
         void Follow(const glm::vec3& target, float dt);
         void FollowRotate(const glm::vec3& target,float Rotate_speed,float dt);
+        void FollowRotateSnap(const glm::vec3& target, float dt);
         void SetYawAndPitch(float inputYaw,float inputPitch){Yaw = inputYaw;Pitch = inputPitch;};
         void SetFollowDistance(float inputFollowDistance){FollowDistance = inputFollowDistance;};
     private:
@@ -76,6 +77,10 @@ class Camera
         float smoothedFollowDistance = FollowDistance;
         bool isInitialized = false;                 // 初回フレーム判定用
         bool isFollowDistanceInitialized = false;
+        float snapRotationStartYaw = 0.0f;
+        float snapRotationTargetYaw = 0.0f;
+        float snapRotationElapsed = 0.0f;
+        bool isSnapRotationActive = false;
         glm::vec3 CalculateOffsetAtDistance(float distance) const;
         void updateCameraVectors();
 };

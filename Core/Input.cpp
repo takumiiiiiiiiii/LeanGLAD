@@ -19,6 +19,8 @@ GLFWgamepadstate Input::previousGamepadState = {};
 bool Input::gamepadConnected = false;
 StickInput Input::currentLeftStick{0.0f, 0.0f};
 StickInput Input::previousLeftStick{0.0f, 0.0f};
+StickInput Input::currentRightStick{0.0f, 0.0f};
+StickInput Input::previousRightStick{0.0f, 0.0f};
 
 void Input::SetWindow(GLFWwindow* w)
 {
@@ -59,6 +61,8 @@ void Input::Update()
     //ジョイスティック更新
     previousLeftStick = currentLeftStick;
     currentLeftStick = GetLeftStickInput();
+    previousRightStick = currentRightStick;
+    currentRightStick = GetRightStickInput();
 
     for (int i = GLFW_JOYSTICK_1; i <= GLFW_JOYSTICK_LAST; ++i)
     {
@@ -297,6 +301,24 @@ StickInput Input::GetRightStickInput()
     return result;
 }
 
+StickInput Input::GetRightStickJustInput()
+{
+   const float deadzone = 0.68f;
+
+    StickInput current =  currentRightStick;
+    float currentLen = std::sqrt(current.x * current.x + current.y * current.y);
+
+    float previousLen = std::sqrt(previousRightStick.x * previousRightStick.x +
+                                 previousRightStick.y * previousRightStick.y);
+
+    if (previousLen <= deadzone && currentLen > deadzone)
+    {
+        return current;
+    }
+
+    return StickInput{0.0f, 0.0f};
+}
+
 MoveInput Input::GetMoveInput()
 {
     MoveInput result{0.0f, 0.0f};
@@ -332,6 +354,25 @@ MoveInput Input::GetJustMoveInput()
     if (IsKeyJustPressed(GLFW_KEY_S)) result.y -= 1.0f;
 
     StickInput stick = GetLeftStickJustInput();
+    if (std::abs(stick.x) > 0.18f || std::abs(stick.y) > 0.18f)
+    {
+        result.x += stick.x;
+        result.y += stick.y;
+    }
+
+    return result;
+}
+MoveInput Input::GetJustCameraInput()
+{
+     MoveInput result{0.0f, 0.0f};
+
+    // キーボードの押した瞬間
+    if (IsKeyJustPressed(GLFW_KEY_LEFT)) result.x -= 1.0f;
+    if (IsKeyJustPressed(GLFW_KEY_RIGHT)) result.x += 1.0f;
+    if (IsKeyJustPressed(GLFW_KEY_UP)) result.y += 1.0f;
+    if (IsKeyJustPressed(GLFW_KEY_DOWN)) result.y -= 1.0f;
+
+    StickInput stick = GetRightStickJustInput();
     if (std::abs(stick.x) > 0.18f || std::abs(stick.y) > 0.18f)
     {
         result.x += stick.x;

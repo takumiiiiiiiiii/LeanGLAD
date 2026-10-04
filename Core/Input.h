@@ -40,11 +40,12 @@ public:
     static StickInput GetLeftStickInput();
     static StickInput GetLeftStickJustInput();
     static StickInput GetRightStickInput();
+    static StickInput GetRightStickJustInput();
 
     //キーボードゲームパッド共通
     static MoveInput GetMoveInput();
     static MoveInput GetJustMoveInput();
-
+    static MoveInput GetJustCameraInput();
 
 private:
     static GLFWwindow* window;
@@ -66,4 +67,6 @@ private:
     static bool gamepadConnected;
     static StickInput currentLeftStick;
     static StickInput previousLeftStick;
+    static StickInput currentRightStick;
+    static StickInput previousRightStick;
 };

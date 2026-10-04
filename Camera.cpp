@@ -219,21 +219,13 @@ void Camera::FollowRotate(const glm::vec3& target, float rotateSpeed, float dt)
     float pitchInput = 0.0f;
 
     if (Input::IsKeyPressed(GLFW_KEY_LEFT))
-    {
         yawInput += 1.0f;
-    }
     if (Input::IsKeyPressed(GLFW_KEY_RIGHT))
-    {
         yawInput -= 1.0f;
-    }
     if (Input::IsKeyPressed(GLFW_KEY_UP))
-    {
         pitchInput -= 1.0f;
-    }
     if (Input::IsKeyPressed(GLFW_KEY_DOWN))
-    {
         pitchInput += 1.0f;
-    }
 
     StickInput rightStick = Input::GetRightStickInput();
     if (std::abs(rightStick.x) > 0.15f || std::abs(rightStick.y) > 0.15f)
@@ -245,6 +237,65 @@ void Camera::FollowRotate(const glm::vec3& target, float rotateSpeed, float dt)
     Yaw += yawInput * rotateSpeed * dt;
     Pitch += pitchInput * rotateSpeed * dt;
     Pitch = glm::clamp(Pitch, -80.0f, 80.0f);
+
+    if (!isInitialized)
+    {
+        smoothedTarget = target;
+        isInitialized = true;
+    }
+
+    float alpha = 1.0f - std::exp(-10.0f * dt);
+    smoothedTarget = glm::mix(smoothedTarget, target, alpha);
+
+    constexpr float OffsetSmoothness = 10.0f;
+    float offsetAlpha = 1.0f - std::exp(-OffsetSmoothness * dt);
+    if (!isFollowDistanceInitialized)
+    {
+        smoothedFollowDistance = FollowDistance;
+        isFollowDistanceInitialized = true;
+    }
+    else
+    {
+        smoothedFollowDistance = glm::mix(smoothedFollowDistance, FollowDistance, offsetAlpha);
+    }
+
+    glm::vec3 desiredOffset = CalculateOffsetAtDistance(smoothedFollowDistance);
+    Position = smoothedTarget + desiredOffset;
+    UpdateCameraVectors(desiredOffset);
+}
+
+void Camera::FollowRotateSnap(const glm::vec3& target, float dt)
+{
+    MoveInput cameraInput = Input::GetJustCameraInput();
+    if (cameraInput.x < 0.0f)
+    {
+        snapRotationStartYaw = Yaw;
+        snapRotationTargetYaw = Yaw + 45.0f;
+        snapRotationElapsed = 0.0f;
+        isSnapRotationActive = true;
+    }
+    else if (cameraInput.x > 0.0f)
+    {
+        snapRotationStartYaw = Yaw;
+        snapRotationTargetYaw = Yaw - 45.0f;
+        snapRotationElapsed = 0.0f;
+        isSnapRotationActive = true;
+    }
+
+    if (isSnapRotationActive)
+    {
+        constexpr float RotationDuration = 0.25f;
+        snapRotationElapsed += dt;
+        float progress = glm::clamp(snapRotationElapsed / RotationDuration, 0.0f, 1.0f);
+        float easedProgress = progress * progress * (3.0f - 2.0f * progress);
+        Yaw = glm::mix(snapRotationStartYaw, snapRotationTargetYaw, easedProgress);
+
+        if (progress >= 1.0f)
+        {
+            Yaw = snapRotationTargetYaw;
+            isSnapRotationActive = false;
+        }
+    }
 
     if (!isInitialized)
     {
