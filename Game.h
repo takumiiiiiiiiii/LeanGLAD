@@ -107,6 +107,7 @@ class Game{
         goalSequencer.Update(deltaTime);
     }
     void GoalAnimation(float deltaTime);
+    void ShowCursol(PlacedBlock* placedBlock);
 
 
     private:

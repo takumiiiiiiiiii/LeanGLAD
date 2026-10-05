@@ -54,7 +54,7 @@ void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 
 
 Game::Game()
-    : state(GameState::Title),
+    : state(GameState::StageSelect),
       blockWorld(collisionmesh,1.0),
       player(collisionmesh,blockWorld,Transform(), glm::vec3(1.0f)),
     shader(
@@ -455,7 +455,7 @@ void Game::UpdatePlaying(float dt){
     player.Draw(shader);
     player.TrunBlock(isBlocksSlect,blockWorld,dt);
     blockWorld.DrawAll(shader,dt);
-
+    if(isBlocksSlect) ShowCursol(selectPlacedBlock);
 
     //カメラ反映
     projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
@@ -560,4 +560,100 @@ void Game::GoalAnimation(float deltaTime){
             camera.LookAt(player.GetPosition());
             break;
     }
+}
+
+
+void Game::ShowCursol(PlacedBlock* currentSelectBlock){
+    float cursolSize = 0.05;
+    float CursolSIzeHalf = cursolSize/2.0f;
+    glm::vec3 c;
+    float verticesTop[] = {
+         1, 1, 0,
+        -1, 1, 0,
+         0, 1, 1,
+         0, 1,-1 
+    };
+    glDisable(GL_DEPTH_TEST);
+    
+
+    glm::vec3 currentSelectBlockSize = currentSelectBlock->objectSize;
+    glm::vec3 currentSelectBlockSizeHalf = currentSelectBlock->objectSize/2.0f;
+    glm::vec3 currentSelectBlockPosition = currentSelectBlock->position;
+
+    Cube LeftCursol(1.0,goalTexture->GetID());
+    int cnt = 0;
+    for(int i=0;i<std::size(verticesTop);i+=3){
+        cnt++;
+        glm::vec3 movePos = currentSelectBlockSizeHalf;
+        movePos.x = movePos.x*verticesTop[i];
+        movePos.y = movePos.y*verticesTop[i+1];
+        movePos.z = movePos.z*verticesTop[i+2];
+
+        glm::vec3 showPos = currentSelectBlockPosition + movePos;
+        glm::vec3 showSize = glm::vec3(cursolSize);
+        //表示方向と垂直の方向のサイズは下のブロックのまま
+        if(abs(verticesTop[i])==1){
+            showSize.z = currentSelectBlockSize.x+cursolSize;
+        }
+        if(abs(verticesTop[i+2])==1){
+            showSize.x = currentSelectBlockSize.z+cursolSize;
+        }
+        LeftCursol.SetTranformPosition(showPos);
+        LeftCursol.SetScale(showSize);
+        LeftCursol.Draw(shader);
+    }
+    std::cout <<sizeof(verticesTop) << std::endl;
+    float verticesDown[] = {
+         1, -1, 0,
+        -1, -1, 0,
+         0, -1, 1,
+         0, -1,-1 
+    };
+    for(int i=0;i<std::size(verticesDown);i+=3){
+        Cube LeftCursol(1.0,goalTexture->GetID());
+        glm::vec3 movePos = currentSelectBlockSizeHalf;
+        movePos.x = movePos.x*verticesDown[i];
+        movePos.y = movePos.y*verticesDown[i+1];
+        movePos.z = movePos.z*verticesDown[i+2];
+
+        glm::vec3 showPos = currentSelectBlockPosition + movePos;
+        glm::vec3 showSize = glm::vec3(cursolSize);
+        //表示方向と垂直の方向のサイズは下のブロックのまま
+        if(abs(verticesDown[i])==1){
+            showSize.z = currentSelectBlockSize.x+cursolSize;
+        }
+        if(abs(verticesDown[i+2])==1){
+            showSize.x = currentSelectBlockSize.z+cursolSize;
+        }
+        LeftCursol.SetTranformPosition(showPos);
+        LeftCursol.SetScale(showSize);
+        LeftCursol.Draw(shader);
+    }
+
+    float verticesColum[] = {
+         1,  0, 1,
+         1,  0,-1,
+        -1,  0, 1,
+        -1,  0,-1 
+    };
+
+    for(int i=0;i<std::size(verticesColum);i+=3){
+        Cube LeftCursol(1.0,goalTexture->GetID());
+        glm::vec3 movePos = currentSelectBlockSizeHalf;
+        movePos.x = movePos.x*verticesColum[i];
+        movePos.y = movePos.y*verticesColum[i+1];
+        movePos.z = movePos.z*verticesColum[i+2];
+
+        glm::vec3 showPos = currentSelectBlockPosition + movePos;
+        glm::vec3 showSize = glm::vec3(cursolSize);
+        //表示方向と垂直の方向のサイズは下のブロックのまま
+        showSize.y = currentSelectBlockSize.y+cursolSize;
+        LeftCursol.SetTranformPosition(showPos);
+        LeftCursol.SetScale(showSize);
+        LeftCursol.Draw(shader);
+    }
+
+
+     glEnable(GL_DEPTH_TEST);
+
 }
