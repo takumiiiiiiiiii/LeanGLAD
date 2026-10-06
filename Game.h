@@ -88,7 +88,8 @@ class Game{
     IrisTransition irisTransition;
     //テキスト描画
     CharTexture charTexture;
-    //ゴール処理
+    //シーケンス処理
+    Sequencer titleSequencer;
     Sequencer goalSequencer;
     Audio audio;
     float endingCameraFollowDistance=8;

@@ -66,6 +66,7 @@ add_executable(OpenGLTest
     Sequencer.cpp
     Shapes/Sprite2D.cpp
     CharTexture.cpp
+    AudioManager.cpp
 )
 if(APPLE AND OpenAL_CONFIG)
     target_compile_definitions(OpenGLTest PRIVATE LEANGLAD_OPENAL_SOFT)

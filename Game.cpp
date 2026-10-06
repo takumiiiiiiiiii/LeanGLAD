@@ -54,7 +54,7 @@ void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 
 
 Game::Game()
-    : state(GameState::StageSelect),
+    : state(GameState::Title),
       blockWorld(collisionmesh,1.0),
       player(collisionmesh,blockWorld,Transform(), glm::vec3(1.0f)),
     shader(
@@ -171,7 +171,7 @@ void Game::Update(float dt){
 
 
 void Game::UpdateTitle(float dt){
-    
+
     if(Input::IsJumpJustPressed()){
         state = GameState::StageSelect;
     }
@@ -216,6 +216,8 @@ void Game::UpdateTitle(float dt){
     startButton.Draw(shader2D);
 
     glDepthMask(GL_TRUE); // 透過描画中は深度バッファへの書き込みを止める
+    irisTransition.Update(dt);
+    irisTransition.Draw(framebufferWidth,framebufferHeight);
   
     shader.setMat4("projection", 1);
     shader.setMat4("view",1);
@@ -235,9 +237,9 @@ void Game::UpdateStageSelect(float dt){
 
     currentStageName = stageSelector.GetSelectedStageNameAndPath();
     if(Input::IsJumpJustPressed()){
+
         state = GameState::Playing;
     }
-
 
     projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
     view = camera.GetViewMatrix();
