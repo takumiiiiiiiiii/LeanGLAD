@@ -22,6 +22,7 @@
 #include "IrisTransition.h"
 #include "Sequencer.h"
 #include "Audio.h"
+#include "AudioManager.h"
 #include "CharTexture.h"
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void scroll_callback(GLFWwindow* window, double xpos, double ypos);
@@ -91,7 +92,10 @@ class Game{
     //シーケンス処理
     Sequencer titleSequencer;
     Sequencer goalSequencer;
-    Audio audio;
+
+    AudioManager audioManager;
+
+    //
     float endingCameraFollowDistance=8;
 
     Game();

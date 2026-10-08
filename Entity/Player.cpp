@@ -3,6 +3,7 @@
 #include "../Shader.h"
 #include <iostream>
 #include <cmath>
+#include "../AudioManager.h"
 
 Player::Player(CollisionMesh& groundCollision,BlockWorld& BlockWorld,const Transform& initialTransform, glm::vec3 size)
     : Object(initialTransform),

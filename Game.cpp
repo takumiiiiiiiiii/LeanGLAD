@@ -16,6 +16,7 @@ namespace
 
 void mouse_callback(GLFWwindow* window, double xpos, double ypos)
 {
+    
     Game* game = static_cast<Game*>(glfwGetWindowUserPointer(window));
     static double lastX = xpos;
     static double lastY = ypos;
@@ -54,7 +55,7 @@ void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 
 
 Game::Game()
-    : state(GameState::Title),
+    : state(GameState::StageSelect),
       blockWorld(collisionmesh,1.0),
       player(collisionmesh,blockWorld,Transform(), glm::vec3(1.0f)),
     shader(
@@ -74,8 +75,7 @@ Game::Game()
 
 void Game::Initialize()
 {
-    audio.Initialize();
-
+    audioManager.loadSE("Jump","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/se1.wav");
     videoTexture.load("../PlayVideo.mov");
     videoTexture.setFlipVertical(true);   // 上下反転(映像が逆さまに映る場合)
     videoTexture.setLooping(true); // 終端でループ再生
@@ -125,13 +125,13 @@ void Game::Initialize()
     stageSelector.detectStages("/Users/x23029xx/Documents/GitHub/LeanGLAD/Stages");
     stageSelector.SetCubesTexture(cubeTexture->GetID());
     charTexture.Init();
-    
+    audioManager.playBGM("../Sounds/bg1.wav");   // ループ再生
+    audioManager.setBGMVolume(0.5f);
     // blockWorld.LoadCubeStateFromFile("/Users/x23029xx/Documents/GitHub/LeanGLAD/coordinates_new.txt");
 }
 
 void Game::Shutdown()
 {
-    audio.Shutdown();
 }
 
 
@@ -171,6 +171,8 @@ void Game::Update(float dt){
 
 
 void Game::UpdateTitle(float dt){
+    //  audioManager.playSE("Jump");    
+
 
     if(Input::IsJumpJustPressed()){
         state = GameState::StageSelect;
