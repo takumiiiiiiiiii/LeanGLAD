@@ -5,6 +5,6 @@
 
 extern const unsigned int SCR_WIDTH;
 extern const unsigned int SCR_HEIGHT;
-extern const float windowAspect;
+extern float windowAspect;
 extern int framebufferWidth;
 extern int framebufferHeight;

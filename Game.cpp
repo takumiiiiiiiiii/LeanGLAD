@@ -75,8 +75,14 @@ Game::Game()
 
 void Game::Initialize()
 {
-    audioManager.loadSE("Jump","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/se1.wav");
+    isPose = false;
+    audioManager.loadSE("Jump","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/jump.wav");
+    audioManager.loadSE("Select","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/select.wav");
+    audioManager.loadSE("Big","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/big.wav");
+    audioManager.loadSE("Small","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/small.wav");
+    audioManager.loadSE("Clear","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/stageClear.wav");
     videoTexture.load("../PlayVideo.mov");
+   
     videoTexture.setFlipVertical(true);   // 上下反転(映像が逆さまに映る場合)
     videoTexture.setLooping(true); // 終端でループ再生
     isGoal = false;
@@ -102,6 +108,7 @@ void Game::Initialize()
     goalTextTexture = std::make_unique<Texture>("../Textures/StageClear.png");
     EndingTextTexture = std::make_unique<Texture>("../Textures/ThankYou.png");
     stageSelectTexture = std::make_unique<Texture>("../Textures/StageSelectText.png");
+    poseTextTexture = std::make_unique<Texture>("../Textures/PoseMenew.png");
 
     blockTextures = BlockTextures{
         cubeTexture->GetID(),
@@ -126,7 +133,7 @@ void Game::Initialize()
     stageSelector.detectStages("/Users/x23029xx/Documents/GitHub/LeanGLAD/Stages");
     stageSelector.SetCubesTexture(cubeTexture->GetID());
     charTexture.Init();
-    audioManager.playBGM("../Sounds/bg1.wav");   // ループ再生
+    audioManager.playBGM("../Sounds/Stage.wav");   // ループ再生
     audioManager.setBGMVolume(0.5f);
     // blockWorld.LoadCubeStateFromFile("/Users/x23029xx/Documents/GitHub/LeanGLAD/coordinates_new.txt");
 }
@@ -143,10 +150,13 @@ void Game::Update(float dt){
             ReroadStage();
         }
         if (state == GameState::Title) {
+            audioManager.playBGM("../Sounds/Stage.wav");   // ループ再生
             irisTransition.Stop();
             irisTransition.Start(true,1);
         }
         if (state == GameState::Ending) {
+            audioManager.stopBGM();
+            audioManager.playBGM("/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/thankYou.wav");
             irisTransition.Stop();
             irisTransition.Start(true,1);
         }
@@ -242,6 +252,7 @@ void Game::UpdateTitle(float dt){
 }
 
 void Game::UpdateStageSelect(float dt){
+    
     // shader.use();
     glClearColor(0.95f, 0.95f, 0.95f, 1.0f);
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
@@ -256,7 +267,7 @@ void Game::UpdateStageSelect(float dt){
         state = GameState::Playing;
     }
 
-    projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
+    projection = glm::perspective(glm::radians(camera.Zoom), windowAspect, 0.1f, 100.0f);
     view = camera.GetViewMatrix();
     shader.setMat4("projection", projection);
     shader.setMat4("view",view);
@@ -270,20 +281,49 @@ void Game::UpdateStageSelect(float dt){
 
     // //文字
     std::string  stageNumText= "Stage"+std::to_string(stageSelector.GetSelectedStageIndex()+1);
-    charTexture.RenderText(shaderChar,stageNumText,890.0f, 690.0f, 1.0f, glm::vec3(78.0/255.0f, 170.0/255.0f, 232.0f/255.0f));
-    glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(SCR_WIDTH), 0.0f, static_cast<float>(SCR_HEIGHT));
-    shaderChar.setMat4("projection",projection);
+    const float textX = 890.0f * static_cast<float>(framebufferWidth) / static_cast<float>(SCR_WIDTH);
+    const float textY = 690.0f * static_cast<float>(framebufferHeight) / static_cast<float>(SCR_HEIGHT);
+    glm::mat4 textProjection = glm::ortho(0.0f, static_cast<float>(framebufferWidth),
+                                          0.0f, static_cast<float>(framebufferHeight));
+    shaderChar.setMat4("projection", textProjection);
+    charTexture.RenderText(shaderChar,stageNumText,textX, textY, 1.0f, glm::vec3(78.0/255.0f, 170.0/255.0f, 232.0f/255.0f));
 }
 
 void Game::UpdatePlaying(float dt){
-
-
+    if(Input::IsJumpJustPressed()){
+         audioManager.playSE("Jump");
+    }
+    
+    if(Input::IsMenuJustPressed()){
+        isPose = !isPose;
+    }
     if(Input::IsKeyJustPressed(GLFW_KEY_E)){
         state = GameState::Editor;
     }
     if(Input::IsBecomeBlockJustPressed()){
         isBlocksSlect = !isBlocksSlect;
     }
+    if(isPose){
+        if(Input::IsJumpJustPressed()){
+            state = GameState::StageSelect;
+            isPose = false;
+        }
+        if(Input::IsBecomeBlockJustPressed()){
+            state = GameState::Title;
+            isPose = false;
+        }
+        shader2D.use();
+        //動画を描画
+    // --- ループの外(初期化時)---
+        Sprite2D movieBG(poseTextTexture->GetID(),
+                        poseTextTexture->GetWidth(),
+                        poseTextTexture->GetHeight());
+        movieBG.SetHeightKeepAspect(1.0f, windowAspect);   // 高さ2.0 = 画面の高さいっぱい
+        movieBG.SetPosition({ 0.0f, 0.0f });
+        movieBG.Draw(shader2D);
+        return;
+    }
+
     shader.use();
     //カメラの移動
     //テクスチャをミックスする度合いを変更
@@ -311,7 +351,7 @@ void Game::UpdatePlaying(float dt){
         player.TrunBlock(isBlocksSlect,blockWorld,dt);
         blockWorld.DrawAll(shader,dt);
         //カメラ反映
-        projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
+        projection = glm::perspective(glm::radians(camera.Zoom), windowAspect, 0.1f, 100.0f);
         view = camera.GetViewMatrix();
         shader.setMat4("projection", projection);
         shader.setMat4("view",view);
@@ -326,11 +366,13 @@ void Game::UpdatePlaying(float dt){
         irisTransition.Draw(framebufferWidth,framebufferHeight);
         if(!isGoalPrev){//ゴールアニメーション開始
             player.SetTexture(goalTexture->GetID());
+            audioManager.stopBGM();
+            audioManager.playSE("Clear");
             if (selectEndingBlock) player.SetPosition(selectEndingBlock->position);
 
             goalSequencer.After(1,[this]() { goalAnimationStep++;});
 
-            goalSequencer.After(1,[this]() { 
+            goalSequencer.After(1.1f,[this]() { 
                 goalAnimationStep++;
             });
 
@@ -356,6 +398,7 @@ void Game::UpdatePlaying(float dt){
     isGoalPrev = isGoal;
     if(isBlocksSlect){
         if(!isBlocksSlectPrev){
+            audioManager.playSE("Big");
             blockWorld.DeleteBlockSelected(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale()),"Cube");
             std::cout << "isBlockSelectPrev" << std::endl;
             selectPlacedBlock = blockWorld.PlaceBlock(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale()), "Cube", player.getCubemodeScale(), false);
@@ -401,6 +444,7 @@ void Game::UpdatePlaying(float dt){
         //ブロックの上か下にブロックがある場合は上下移動を優先する　
         // glm::vec3 isUpBlock = blockWorld.SnapToGrid(selectPlacedBlock->position+Up*selectPlacedBlock->objectSize,glm::vec3(1.0));
         // bool isUpBlock =  blockWorld.CheckBlockSelectedAABB()
+
         //ブロックの上か下にブロックがある場合は上下移動を優先する
         if(isUpBlock||isDownBlock){
             movement += Up*Input::GetJustMoveInput().y;
@@ -419,7 +463,7 @@ void Game::UpdatePlaying(float dt){
             movement.y = 0;
             movement += right*Input::GetJustMoveInput().x;
         }
-  
+        
         //入力した移動先のaabbを感知
         glm::vec3 selectBlockPosMovement = selectBlockPos + (selectBlockSizeHalf  + blockMinSizeHalf) *movement;
         std::cout << movement.x << " ";
@@ -430,9 +474,14 @@ void Game::UpdatePlaying(float dt){
         movementBlockAABB.Set(selectBlockPosMovement,selectBlockSize*movementSize*aabbPadding);
         //移動方向にブロックがあるか
         auto hitBlocks = blockWorld.GetOverlappingBlocks(movementBlockAABB);
+        PlacedBlock* PlacedBlockPrev = selectPlacedBlock;
         for (PlacedBlock* block : hitBlocks) {
             if (block->objectType!="Cube") continue;
             selectPlacedBlock= block;
+        }
+
+        if(PlacedBlockPrev!=selectPlacedBlock){
+            audioManager.playSE("Select");
         }
         // if(blockWorld.CheckBlockSelectedPos(movePos)&&movePos!=selectPlacedBlock->position){
         //     std::cout << "isBlock" << std::endl;
@@ -447,6 +496,7 @@ void Game::UpdatePlaying(float dt){
          
         //自分以外のブロックに移動していた場合
         if(isBlocksSlectPrev){
+            audioManager.playSE("Small");
             //移動地点のブロックを削除
             blockWorld.DeleteBlockSelected(player.GetPosition(),"Cube");
             //
@@ -478,7 +528,7 @@ void Game::UpdatePlaying(float dt){
     if(isBlocksSlect) ShowCursol(selectPlacedBlock);
 
     //カメラ反映
-    projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
+    projection = glm::perspective(glm::radians(camera.Zoom), windowAspect, 0.1f, 100.0f);
     view = camera.GetViewMatrix();
     shader.setMat4("projection", projection);
     shader.setMat4("view",view);
@@ -523,7 +573,7 @@ void Game::UpdateEditor(float dt){
     blockWorld.DrawAll(shader,dt);
 
     //カメラ反映
-    projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 0.1f, 100.0f);
+    projection = glm::perspective(glm::radians(camera.Zoom), windowAspect, 0.1f, 100.0f);
     view = camera.GetViewMatrix();
     shader.setMat4("projection", projection);
     shader.setMat4("view",view);
@@ -535,7 +585,7 @@ void Game::UpdateEditor(float dt){
     }
     shader2D.use();
     // 画面をクリアするときの背景色を設定（暗い青緑色）
-    glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+    glClearColor(225.0f/255.0f, 225.0f/255.0, 0.0f/255.0, 1.0f);
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -582,6 +632,11 @@ void Game::FixcedUpdate(float delta_Time){
 
 
 void Game::ReroadStage(){
+    if(stageSelector.GetMaxStageIndex()==stageSelector.GetSelectedStageIndex()){
+        audioManager.playBGM("../Sounds/LastStage.wav");   // ループ再生
+    }else{
+        audioManager.playBGM("../Sounds/Stage.wav");   // ループ再生
+    }
     camera.SetFollowDistance(cameraFollowDistance);
     camera.SetYawAndPitch(cameraStartYaw,cameraStartPitch);
     goalSequencer.IsFinished();

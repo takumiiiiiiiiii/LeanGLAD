@@ -1,6 +1,24 @@
 #include "Input.h"
 #include <algorithm>
 #include <iostream>
+
+namespace
+{
+constexpr int joystickMenuButton = 11;
+
+const char* GetGamepadButtonName(int button)
+{
+    static const char* names[] = {
+        "A", "B", "X", "Y", "LEFT_BUMPER", "RIGHT_BUMPER", "BACK", "START",
+        "GUIDE", "LEFT_THUMB", "RIGHT_THUMB", "DPAD_UP", "DPAD_RIGHT",
+        "DPAD_DOWN", "DPAD_LEFT"
+    };
+    return button >= 0 && button < static_cast<int>(sizeof(names) / sizeof(names[0]))
+        ? names[button]
+        : "UNKNOWN";
+}
+}
+
 GLFWwindow* Input::window = nullptr;
 
 bool Input::currentKeys[GLFW_KEY_LAST + 1] = { false };
@@ -76,17 +94,34 @@ void Input::Update()
             for (int j = 0; j < joystickButtonCount; ++j)
             {
                 currentJoystickButtons[j] = buttons[j];
+                if (buttons[j] != previousJoystickButtons[j])
+                {
+                    const char* name = glfwGetJoystickName(i);
+                    std::cout << "[Input] Joystick " << i << " ("
+                              << (name ? name : "unknown") << ") button " << j
+                              << (buttons[j] == GLFW_PRESS ? " pressed" : " released")
+                              << std::endl;
+                }
             }
-            for (int b = 0; b < std::min(buttonCount, 10); ++b)
-            {
-                // std::cout << " [" << b << "]=" << (int)buttons[b];
-            }
-            std::cout << std::endl;
         }
 
         if (glfwJoystickIsGamepad(i) && glfwGetGamepadState(i, &currentGamepadState))
         {
             gamepadConnected = true;
+            const char* name = glfwGetGamepadName(i);
+            for (int button = 0; button <= GLFW_GAMEPAD_BUTTON_LAST; ++button)
+            {
+                if (currentGamepadState.buttons[button] != previousGamepadState.buttons[button])
+                {
+                    std::cout << "[Input] Gamepad " << i << " ("
+                              << (name ? name : "unknown") << ") "
+                              << GetGamepadButtonName(button)
+                              << (currentGamepadState.buttons[button] == GLFW_PRESS
+                                      ? " pressed"
+                                      : " released")
+                              << std::endl;
+                }
+            }
             return;
         }
     }
@@ -154,6 +189,25 @@ bool Input::IsBecomeBlockJustPressed()
     }
 
     return IsKeyJustPressed(GLFW_KEY_B) || gamepadTrigger;
+}
+
+bool Input::IsMenuPressed()
+{
+    const bool gamepadMenu = gamepadConnected
+        ? IsGamepadButtonPressed(GLFW_GAMEPAD_BUTTON_START)
+        : joystickButtonCount > joystickMenuButton &&
+          currentJoystickButtons[joystickMenuButton] == GLFW_PRESS;
+    return IsKeyPressed(GLFW_KEY_TAB) || gamepadMenu;
+}
+
+bool Input::IsMenuJustPressed()
+{
+    const bool gamepadMenu = gamepadConnected
+        ? IsGamepadButtonJustPressed(GLFW_GAMEPAD_BUTTON_START)
+        : joystickButtonCount > joystickMenuButton &&
+          currentJoystickButtons[joystickMenuButton] == GLFW_PRESS &&
+          previousJoystickButtons[joystickMenuButton] != GLFW_PRESS;
+    return IsKeyJustPressed(GLFW_KEY_TAB) || gamepadMenu;
 }
 
 // マウス押しっぱなし判定

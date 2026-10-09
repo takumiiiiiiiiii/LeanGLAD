@@ -63,9 +63,6 @@ int main()
         nullptr
     );
 
-    // アスペクト比を16:9に固定する場合
-    glfwSetWindowAspectRatio(window, 16, 9);
-
     // ウィンドウの生成に失敗した場合のエラー処理
     if (window == nullptr)
     {
@@ -73,6 +70,9 @@ int main()
         glfwTerminate(); // 初期化したGLFWの終了処理
         return -1;
     }
+
+    // ウィンドウ表示時のアスペクト比を16:9に固定する
+    glfwSetWindowAspectRatio(window, 16, 9);
 
     // 作成したウィンドウを現在のOpenGL描画対象（コンテキスト）に設定
     glfwMakeContextCurrent(window);
@@ -89,6 +89,8 @@ int main()
     
     // ウィンドウサイズが変更されたときに呼び出す関数（コールバック）を登録
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+    glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
+    framebuffer_size_callback(window, framebufferWidth, framebufferHeight);
     glEnable(GL_DEPTH_TEST);
 
     // ImGUIの初期化
@@ -130,10 +132,6 @@ int main()
 
         // ImGUIのレンダリング
         ImGui::Render();
-        int display_w, display_h;
-        glfwGetFramebufferSize(window,&framebufferWidth,&framebufferHeight);
-        framebuffer_size_callback(window, framebufferWidth,framebufferHeight);
-        glViewport(0, 0, framebufferWidth, framebufferHeight);
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
         // カラーバッファを入れ替えて、描画した内容を実際に画面に表示（ダブルバッファリング）
@@ -182,8 +180,15 @@ void processInput(GLFWwindow *window)
 
 
 // ウィンドウサイズ変更時に呼ばれる関数の本体
-void framebuffer_size_callback(GLFWwindow* window, int width, int height)
+void framebuffer_size_callback(GLFWwindow*, int width, int height)
 {
+    if (width <= 0 || height <= 0)
+        return;
+
+    framebufferWidth = width;
+    framebufferHeight = height;
+    windowAspect = static_cast<float>(width) / static_cast<float>(height);
+
     // 新しいウィンドウサイズに合わせて、OpenGLが描画する領域（ビューポート）を更新
     glViewport(0, 0, width, height);
 }

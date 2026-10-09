@@ -44,6 +44,8 @@ class Game{
     public:
     bool isBlocksSlect=false;
     bool isBlocksSlectPrev = false;
+    //
+    bool isPose;
     PlacedBlock* selectPlacedBlock;
     
     GameState state;
@@ -72,6 +74,7 @@ class Game{
     std::unique_ptr<Texture> startTexture;
     std::unique_ptr<Texture> stageSelectTexture;
     std::unique_ptr<Texture> EndingTextTexture;
+    std::unique_ptr<Texture> poseTextTexture;
 
     
 

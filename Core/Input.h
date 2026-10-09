@@ -27,6 +27,8 @@ public:
     static bool IsJumpPressed();
     static bool IsJumpJustPressed();
     static bool IsBecomeBlockJustPressed();
+    static bool IsMenuPressed();
+    static bool IsMenuJustPressed();
     // マウス
     static bool IsMouseButtonPressed(int button);
     static bool IsMouseButtonJustPressed(int button);
