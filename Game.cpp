@@ -55,7 +55,7 @@ void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 
 
 Game::Game()
-    : state(GameState::StageSelect),
+    : state(GameState::Ending),
       blockWorld(collisionmesh,1.0),
       player(collisionmesh,blockWorld,Transform(), glm::vec3(1.0f)),
     shader(
@@ -100,6 +100,7 @@ void Game::Initialize()
     planeTexture = std::make_unique<Texture>("../Textures/plane.png");
     startTexture = std::make_unique<Texture>("../Textures/StartButton.png");
     goalTextTexture = std::make_unique<Texture>("../Textures/StageClear.png");
+    EndingTextTexture = std::make_unique<Texture>("../Textures/ThankYou.png");
     stageSelectTexture = std::make_unique<Texture>("../Textures/StageSelectText.png");
 
     blockTextures = BlockTextures{
@@ -141,6 +142,14 @@ void Game::Update(float dt){
         if (state == GameState::Playing) {
             ReroadStage();
         }
+        if (state == GameState::Title) {
+            irisTransition.Stop();
+            irisTransition.Start(true,1);
+        }
+        if (state == GameState::Ending) {
+            irisTransition.Stop();
+            irisTransition.Start(true,1);
+        }
         previousState = state; // 現在の状態を保存
     }
     // 状態が変更されたかを検知
@@ -162,6 +171,9 @@ void Game::Update(float dt){
 
     case GameState::Result:
         break;
+    case GameState::Ending:
+        UpdateEnding(dt);
+        break;
 
     case GameState::Editor:
         UpdateEditor(dt);
@@ -172,10 +184,11 @@ void Game::Update(float dt){
 
 void Game::UpdateTitle(float dt){
     //  audioManager.playSE("Jump");    
-
+    
 
     if(Input::IsJumpJustPressed()){
-        state = GameState::StageSelect;
+        stageSelector.SetSelectedStageIndex(0);
+        state = GameState::Playing;
     }
     if(Input::IsKeyJustPressed(GLFW_KEY_E)){
         state = GameState::Editor;
@@ -224,6 +237,7 @@ void Game::UpdateTitle(float dt){
     shader.setMat4("projection", 1);
     shader.setMat4("view",1);
     videoTexture.update(dt); // FPSに合わせて内部で自動的にフレームを進める
+    
 
 }
 
@@ -239,7 +253,6 @@ void Game::UpdateStageSelect(float dt){
 
     currentStageName = stageSelector.GetSelectedStageNameAndPath();
     if(Input::IsJumpJustPressed()){
-
         state = GameState::Playing;
     }
 
@@ -327,16 +340,19 @@ void Game::UpdatePlaying(float dt){
             });
             
             goalSequencer.After(1,[this]() { 
+                
                 if(stageSelector.SetSelectedStageIndex(stageSelector.GetSelectedStageIndex()+1)){
                     ReroadStage();
                 }else{
-                    state = GameState::Title;
+                    state = GameState::Ending;
                 }
             });
         }
+      
         isGoalPrev = isGoal;
         return;
     }
+    std::cout << stageSelector.GetSelectedStageIndex()<<std::endl;
     isGoalPrev = isGoal;
     if(isBlocksSlect){
         if(!isBlocksSlectPrev){
@@ -471,7 +487,9 @@ void Game::UpdatePlaying(float dt){
     irisTransition.Draw(framebufferWidth,framebufferHeight);
 
     if(player.GetPosition().y<-10.0f){
+        ReroadStage();
         player.SetPosition(playerStartPos);
+
     }
     
 }
@@ -511,6 +529,42 @@ void Game::UpdateEditor(float dt){
     shader.setMat4("view",view);
 }
 
+ void Game::UpdateEnding(float dt){
+    if(Input::IsBecomeBlockJustPressed()){
+        state = GameState::Title;
+    }
+    shader2D.use();
+    // 画面をクリアするときの背景色を設定（暗い青緑色）
+    glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+    // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    glDepthMask(GL_FALSE); // 透過描画中は深度バッファへの書き込みを止める
+
+    //動画を描画
+   // --- ループの外(初期化時)---
+    Sprite2D movieBG(EndingTextTexture->GetID(),
+                    EndingTextTexture->GetWidth(),
+                    EndingTextTexture->GetHeight());
+    movieBG.SetHeightKeepAspect(1.0f, windowAspect);   // 高さ2.0 = 画面の高さいっぱい
+    movieBG.SetPosition({ 0.0f, 0.0f });
+    movieBG.Draw(shader2D);
+
+
+
+
+    glDepthMask(GL_TRUE); // 透過描画中は深度バッファへの書き込みを止める
+    irisTransition.Update(dt);
+    irisTransition.Draw(framebufferWidth,framebufferHeight);
+  
+    shader.setMat4("projection", 1);
+    shader.setMat4("view",1);
+
+    irisTransition.Update(dt);
+    irisTransition.Draw(framebufferWidth,framebufferHeight);
+  
+ }
+
 void Game::FixcedUpdate(float delta_Time){
     static float accumulator = 0.0f;
     accumulator += delta_Time;
@@ -540,6 +594,7 @@ void Game::ReroadStage(){
     currentStageName = stageSelector.GetSelectedStageNameAndPath();
     blockWorld.LoadCubeStateFromFile(currentStageName);
     player.SetPosition(playerStartPos);
+    player.SetScale(glm::vec3 (1));
     isGoal = false;
     goalAnimationStep = 0;
 }
@@ -580,7 +635,7 @@ void Game::ShowCursol(PlacedBlock* currentSelectBlock){
     glDisable(GL_DEPTH_TEST);
     
 
-    glm::vec3 currentSelectBlockSize = currentSelectBlock->objectSize;
+    glm::vec3 currentSelectBlockSize = currentSelectBlock->object->GetTransform().GetScale();
     glm::vec3 currentSelectBlockSizeHalf = currentSelectBlock->objectSize/2.0f;
     glm::vec3 currentSelectBlockPosition = currentSelectBlock->position;
 
@@ -597,10 +652,10 @@ void Game::ShowCursol(PlacedBlock* currentSelectBlock){
         glm::vec3 showSize = glm::vec3(cursolSize);
         //表示方向と垂直の方向のサイズは下のブロックのまま
         if(abs(verticesTop[i])==1){
-            showSize.z = currentSelectBlockSize.x+cursolSize;
+            showSize.z = currentSelectBlockSize.z+cursolSize;
         }
         if(abs(verticesTop[i+2])==1){
-            showSize.x = currentSelectBlockSize.z+cursolSize;
+            showSize.x = currentSelectBlockSize.x+cursolSize;
         }
         LeftCursol.SetTranformPosition(showPos);
         LeftCursol.SetScale(showSize);
@@ -624,10 +679,10 @@ void Game::ShowCursol(PlacedBlock* currentSelectBlock){
         glm::vec3 showSize = glm::vec3(cursolSize);
         //表示方向と垂直の方向のサイズは下のブロックのまま
         if(abs(verticesDown[i])==1){
-            showSize.z = currentSelectBlockSize.x+cursolSize;
+            showSize.z = currentSelectBlockSize.z+cursolSize;
         }
         if(abs(verticesDown[i+2])==1){
-            showSize.x = currentSelectBlockSize.z+cursolSize;
+            showSize.x = currentSelectBlockSize.x+cursolSize;
         }
         LeftCursol.SetTranformPosition(showPos);
         LeftCursol.SetScale(showSize);

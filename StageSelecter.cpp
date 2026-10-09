@@ -67,7 +67,7 @@ int StageSelecter::GetSelectedStageIndex(){
 }
 
 bool StageSelecter::SetSelectedStageIndex(int stage_index){
-    if (stage_index <= maxStageIndex ||stage_index >= 0) {
+    if (stage_index <= maxStageIndex && stage_index >= 0) {
             selectedStageIndex = stage_index;
             return true;
     }

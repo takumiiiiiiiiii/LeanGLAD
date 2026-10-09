@@ -15,6 +15,24 @@ if(APPLE)
     find_package(glfw3 REQUIRED)
     find_package(OpenCV REQUIRED CONFIG)
     find_package(Freetype REQUIRED)
+    find_package(assimp CONFIG REQUIRED
+        HINTS /opt/homebrew/opt/assimp /usr/local/opt/assimp)
+    find_package(ZLIB REQUIRED)
+    get_target_property(_assimp_link_libraries assimp::assimp INTERFACE_LINK_LIBRARIES)
+    set(_assimp_has_stale_zlib FALSE)
+    foreach(_assimp_link_library IN LISTS _assimp_link_libraries)
+        if(_assimp_link_library MATCHES "(/[^:;<>]*MacOSX[^/]*\\.sdk/usr/lib/libz\\.tbd)")
+            set(_assimp_zlib_path "${CMAKE_MATCH_1}")
+            if(NOT EXISTS "${_assimp_zlib_path}")
+                set(_assimp_has_stale_zlib TRUE)
+            endif()
+        endif()
+    endforeach()
+    if(_assimp_has_stale_zlib)
+        list(FILTER _assimp_link_libraries EXCLUDE REGEX "MacOSX[^/]*\\.sdk/usr/lib/libz\\.tbd")
+        list(APPEND _assimp_link_libraries ZLIB::ZLIB)
+        set_property(TARGET assimp::assimp PROPERTY INTERFACE_LINK_LIBRARIES "${_assimp_link_libraries}")
+    endif()
 elseif(WIN32)
     add_subdirectory(external/glfw/glfw-3.4)
     find_package(OpenCV REQUIRED)
@@ -67,6 +85,8 @@ add_executable(OpenGLTest
     Shapes/Sprite2D.cpp
     CharTexture.cpp
     AudioManager.cpp
+    Mesh.cpp
+    Model.cpp
 )
 if(APPLE AND OpenAL_CONFIG)
     target_compile_definitions(OpenGLTest PRIVATE LEANGLAD_OPENAL_SOFT)
@@ -85,6 +105,7 @@ if(APPLE)
         ${OpenCV_LIBS}
         OpenAL::OpenAL
         Freetype::Freetype
+        assimp::assimp
         "-framework OpenGL"
     )
 elseif(WIN32)

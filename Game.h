@@ -34,8 +34,10 @@ enum class GameState
     Playing,
     Goal,
     Result,
+    Ending,
     Editor
 };
+
 
 // 画面の初期サイズ（幅と高さ）
 class Game{
@@ -69,6 +71,7 @@ class Game{
     std::unique_ptr<Texture> logoTexture;
     std::unique_ptr<Texture> startTexture;
     std::unique_ptr<Texture> stageSelectTexture;
+    std::unique_ptr<Texture> EndingTextTexture;
 
     
 
@@ -106,7 +109,9 @@ class Game{
     void UpdateStageSelect(float dt);
     void UpdatePlaying(float dt);
     void UpdateEditor(float dt);
+    void UpdateEnding(float dt);
     void FixcedUpdate(float dt);
+    
     void ReroadStage();
     void UpdateGoal(float deltaTime){
         goalSequencer.Update(deltaTime);
