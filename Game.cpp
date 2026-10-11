@@ -55,7 +55,7 @@ void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 
 
 Game::Game()
-    : state(GameState::Ending),
+    : state(GameState::Title),
       blockWorld(collisionmesh,1.0),
       player(collisionmesh,blockWorld,Transform(), glm::vec3(1.0f)),
     shader(
@@ -109,6 +109,8 @@ void Game::Initialize()
     EndingTextTexture = std::make_unique<Texture>("../Textures/ThankYou.png");
     stageSelectTexture = std::make_unique<Texture>("../Textures/StageSelectText.png");
     poseTextTexture = std::make_unique<Texture>("../Textures/PoseMenew.png");
+    whiteTexture = std::make_unique<Texture>("../Textures/white.png");
+    blackTexture = std::make_unique<Texture>("../Textures/black.png");
 
     blockTextures = BlockTextures{
         cubeTexture->GetID(),
@@ -329,7 +331,12 @@ void Game::UpdatePlaying(float dt){
     //テクスチャをミックスする度合いを変更
     // trans = glm::rotate(trans, (float)glfwGetTime(), glm::vec3(0.0f, 0.0f, 1.0f));
     // 画面をクリアするときの背景色を設定（暗い青緑色）
+    if(stageSelector.GetMaxStageIndex()==stageSelector.GetSelectedStageIndex()){
+    glClearColor(50.0f/255.0f, 100/255.0, 255.0f/255.0, 1.0f);
+    }else{
     glClearColor(101.0f/255.0f, 187.0f/255.0, 233.0f/255.0, 1.0f);
+    }
+
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -651,6 +658,7 @@ void Game::ReroadStage(){
     player.SetPosition(playerStartPos);
     player.SetScale(glm::vec3 (1));
     isGoal = false;
+    isBlocksSlect = false;
     goalAnimationStep = 0;
 }
 
@@ -770,4 +778,8 @@ void Game::ShowCursol(PlacedBlock* currentSelectBlock){
 
      glEnable(GL_DEPTH_TEST);
 
+}
+
+void Game::ShowEye(PlacedBlock* currentSelectBlock,float deltaTime){
+    
 }

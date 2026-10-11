@@ -75,6 +75,8 @@ class Game{
     std::unique_ptr<Texture> stageSelectTexture;
     std::unique_ptr<Texture> EndingTextTexture;
     std::unique_ptr<Texture> poseTextTexture;
+    std::unique_ptr<Texture> whiteTexture;
+    std::unique_ptr<Texture> blackTexture;
 
     
 
@@ -121,6 +123,7 @@ class Game{
     }
     void GoalAnimation(float deltaTime);
     void ShowCursol(PlacedBlock* placedBlock);
+    void ShowEye(PlacedBlock* currentSelectBlock,float deltaTime);
 
 
     private:
