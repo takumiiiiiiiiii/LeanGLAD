@@ -26,6 +26,7 @@ public:
     // アクション入力
     static bool IsJumpPressed();
     static bool IsJumpJustPressed();
+    static bool IsResetJustPressed();
     static bool IsBecomeBlockJustPressed();
     static bool IsMenuPressed();
     static bool IsMenuJustPressed();

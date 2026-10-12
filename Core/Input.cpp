@@ -173,7 +173,20 @@ bool Input::IsJumpJustPressed()
 
     return IsKeyJustPressed(GLFW_KEY_SPACE) || gamepadJump;
 }
+bool Input::IsResetJustPressed(){
+    bool gamepadReset = false;
+    if (gamepadConnected)
+    {
+        gamepadReset = IsGamepadButtonJustPressed(GLFW_GAMEPAD_BUTTON_Y);
+    }
+    else if (joystickButtonCount > 0)
+    {
+        gamepadReset = (currentJoystickButtons[4] == GLFW_PRESS) &&
+                      (previousJoystickButtons[4] != GLFW_PRESS);
+    }
 
+    return IsKeyJustPressed(GLFW_KEY_R) || gamepadReset;
+}
 bool Input::IsBecomeBlockJustPressed()
 {
     bool gamepadTrigger = false;

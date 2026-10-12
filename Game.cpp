@@ -241,11 +241,12 @@ void Game::UpdateTitle(float dt){
     startButton.SetHeightKeepAspect(0.3f, windowAspect);
     startButton.SetPosition({ 0.0f, -0.7f });
     startButton.Draw(shader2D);
+    
 
     glDepthMask(GL_TRUE); // 透過描画中は深度バッファへの書き込みを止める
     irisTransition.Update(dt);
     irisTransition.Draw(framebufferWidth,framebufferHeight);
-  
+
     shader.setMat4("projection", 1);
     shader.setMat4("view",1);
     videoTexture.update(dt); // FPSに合わせて内部で自動的にフレームを進める
@@ -314,6 +315,10 @@ void Game::UpdatePlaying(float dt){
             state = GameState::Title;
             isPose = false;
         }
+        // if(Input::IsBecomeBlockJustPressed()){
+        //     ReroadStage();
+        //     isPose = false;
+        // }
         shader2D.use();
         //動画を描画
     // --- ループの外(初期化時)---
@@ -407,7 +412,7 @@ void Game::UpdatePlaying(float dt){
         if(!isBlocksSlectPrev){
             audioManager.playSE("Big");
             blockWorld.DeleteBlockSelected(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale()),"Cube");
-            std::cout << "isBlockSelectPrev" << std::endl;
+            // std::cout << "isBlockSelectPrev" << std::endl;
             selectPlacedBlock = blockWorld.PlaceBlock(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale()), "Cube", player.getCubemodeScale(), false);
         }
         //カメラの前方向ベクトルを取得し、y成分を0にして水平移動のみを考慮
@@ -473,9 +478,9 @@ void Game::UpdatePlaying(float dt){
         
         //入力した移動先のaabbを感知
         glm::vec3 selectBlockPosMovement = selectBlockPos + (selectBlockSizeHalf  + blockMinSizeHalf) *movement;
-        std::cout << movement.x << " ";
-        std::cout << movement.y << " ";
-        std::cout << movement.z << std::endl;
+        // std::cout << movement.x << " ";
+        // std::cout << movement.y << " ";
+        // std::cout << movement.z << std::endl;
         glm::vec3 movementSize = glm::vec3(1) - glm::abs(movement);
         AABB movementBlockAABB;
         movementBlockAABB.Set(selectBlockPosMovement,selectBlockSize*movementSize*aabbPadding);
