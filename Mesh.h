@@ -12,19 +12,19 @@ struct Vertex{
     glm::vec3 Normal;
     glm::vec2 TexCoords;
 };
-struct Texture {
+struct TextureMesh {
     unsigned int id;
     std::string type;
 };  
 
 class Mesh{
     public:
-        Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std::vector<Texture> textures);
+        Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std::vector<TextureMesh> textures);
         void Draw(Shader &shader);
         //mesh data
         std::vector<Vertex> vertices;
         std::vector<unsigned int> indices;
-        std::vector<Texture> textures;
+        std::vector<TextureMesh> textures;
     private:
         //レンダリングデータ
         unsigned int VAO,VBO,EBO;

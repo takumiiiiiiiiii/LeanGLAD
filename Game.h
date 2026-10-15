@@ -24,6 +24,7 @@
 #include "Audio.h"
 #include "AudioManager.h"
 #include "CharTexture.h"
+#include "Model.h"
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void scroll_callback(GLFWwindow* window, double xpos, double ypos);
 
