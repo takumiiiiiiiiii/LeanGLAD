@@ -2,7 +2,7 @@
 
 #include <cstring>
 #include <glad/glad.h>
-#include <stb_image.h>
+#include "stb_image.h"
 
 Model::Model(std::string const &path, bool gamma)
     : gammaCorrection(gamma)
@@ -32,6 +32,7 @@ void Model::loadModel(std::string const &path)
     directory = path.substr(0, path.find_last_of('/'));
     processNode(scene->mRootNode, scene);
 }
+
 
 void Model::processNode(aiNode *node, const aiScene *scene)
 {
@@ -124,30 +125,28 @@ Mesh Model::processMesh(aiMesh *mesh, const aiScene *scene)
 std::vector<TextureMesh> Model::loadMaterialTextures(aiMaterial *mat, aiTextureType type, std::string typeName)
 {
     std::vector<TextureMesh> textures;
-    for (unsigned int i = 0; i < mat->GetTextureCount(type); i++)
+    for(unsigned int i = 0; i < mat->GetTextureCount(type); i++)
     {
         aiString str;
         mat->GetTexture(type, i, &str);
-
         bool skip = false;
-        for (unsigned int j = 0; j < textures_loaded.size(); j++)
+        for(unsigned int j = 0; j < textures_loaded.size(); j++)
         {
-            if (std::strcmp(textures_loaded[j].path.data(), str.C_Str()) == 0)
+            if(std::strcmp(textures_loaded[j].path.data(), str.C_Str()) == 0)
             {
                 textures.push_back(textures_loaded[j]);
-                skip = true;
+                skip = true; 
                 break;
             }
         }
-
-        if (!skip)
-        {
+        if(!skip)
+        {   // if texture hasn't been loaded already, load it
             TextureMesh texture;
-            texture.id = TextureFromFile(str.C_Str(), this->directory);
+            texture.id = TextureFromFile(str.C_Str(), directory);
             texture.type = typeName;
             texture.path = str.C_Str();
             textures.push_back(texture);
-            textures_loaded.push_back(texture);
+            textures_loaded.push_back(texture); // add to loaded textures
         }
     }
     return textures;

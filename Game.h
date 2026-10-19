@@ -104,6 +104,8 @@ class Game{
 
     AudioManager audioManager;
 
+    Model EyeModel;
+
     //
     float endingCameraFollowDistance=8;
 

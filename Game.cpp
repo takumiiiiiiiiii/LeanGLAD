@@ -70,6 +70,10 @@ Game::Game()
           "../Shaders/VertexShaderChar.SHADER",
           "../Shaders/FragmentShaderChar.SHADER"
     )
+    ,
+    EyeModel(
+        "/Users/x23029xx/Documents/GitHub/LeanGLAD/EyeBall.fbx"
+    )
 {
 }
 
@@ -127,10 +131,7 @@ void Game::Initialize()
     shader.setInt("texture1",0);
     shader.setInt("texture2",1);
     player.SetblockWorld(&blockWorld);
-    //文字シェーダー
-    // shaderChar.use();
-    // glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(SCR_WIDTH), 0.0f, static_cast<float>(SCR_HEIGHT));
-    // shaderChar.setMat4("projection",projection);
+
 
     stageSelector.detectStages("/Users/x23029xx/Documents/GitHub/LeanGLAD/Stages");
     stageSelector.SetCubesTexture(cubeTexture->GetID());
@@ -534,6 +535,7 @@ void Game::UpdatePlaying(float dt){
     }
 
     //描画
+    EyeModel.Draw(shader);
     player.Draw(shader);
     player.TrunBlock(isBlocksSlect,blockWorld,dt);
     blockWorld.DrawAll(shader,dt);
