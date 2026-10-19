@@ -87,6 +87,7 @@ add_executable(OpenGLTest
     AudioManager.cpp
     Mesh.cpp
     Model.cpp
+    Entity/ModelObject.cpp
 )
 if(APPLE AND OpenAL_CONFIG)
     target_compile_definitions(OpenGLTest PRIVATE LEANGLAD_OPENAL_SOFT)

@@ -4,7 +4,16 @@ out vec4 FragColor;
 in vec2 TexCoord;
 
 uniform sampler2D texture1;
+struct Material
+{
+    sampler2D texture_diffuse1;
+    sampler2D texture_diffuse2;
+    sampler2D texture_specular1;
+};
+
+uniform Material material;
+
 void main()
 {
-    FragColor = texture(texture1, TexCoord);
+    FragColor = texture(material.texture_diffuse1, TexCoord);
 }

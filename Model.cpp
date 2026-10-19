@@ -28,7 +28,8 @@ void Model::loadModel(std::string const &path)
         std::cout << "ERROR::ASSIMP:: " << importer.GetErrorString() << std::endl;
         return;
     }
-
+    std::cout << "Mesh数:" << scene->mNumMeshes << std::endl;
+    // std::cout << "Rootの子ノード数:" << scene->mNu << std::endl;
     directory = path.substr(0, path.find_last_of('/'));
     processNode(scene->mRootNode, scene);
 }

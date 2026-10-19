@@ -55,7 +55,7 @@ void scroll_callback(GLFWwindow* window, double xoffset, double yoffset)
 
 
 Game::Game()
-    : state(GameState::Title),
+    : state(GameState::StageSelect),
       blockWorld(collisionmesh,1.0),
       player(collisionmesh,blockWorld,Transform(), glm::vec3(1.0f)),
     shader(
@@ -535,6 +535,7 @@ void Game::UpdatePlaying(float dt){
     }
 
     //描画
+    EyeModel.SetPosition(glm::vec3 {0.0});
     EyeModel.Draw(shader);
     player.Draw(shader);
     player.TrunBlock(isBlocksSlect,blockWorld,dt);

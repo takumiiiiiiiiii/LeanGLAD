@@ -43,7 +43,6 @@ Texture::Texture(const std::string& path,int imageType, bool flipVertically)
 
     // GPUへデータ転送
     glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, m_width, m_height, 0, dataFormat, GL_UNSIGNED_BYTE, localBuffer);
-    //glTexImage2D(GL_TEXTURE_2D,0,GL_RGB,m_width, m_height,0,GL_RGBA,GL_UNSIGNED_BYTE,localBuffer);
     glGenerateMipmap(GL_TEXTURE_2D);
 
     // CPU側の画像バッファは転送後すぐに解放

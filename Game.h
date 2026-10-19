@@ -24,7 +24,7 @@
 #include "Audio.h"
 #include "AudioManager.h"
 #include "CharTexture.h"
-#include "Model.h"
+#include "Entity/ModelObject.h"
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void scroll_callback(GLFWwindow* window, double xpos, double ypos);
 
@@ -104,7 +104,7 @@ class Game{
 
     AudioManager audioManager;
 
-    Model EyeModel;
+    ModelObject EyeModel;
 
     //
     float endingCameraFollowDistance=8;
