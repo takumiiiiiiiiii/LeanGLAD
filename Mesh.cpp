@@ -11,10 +11,10 @@ Mesh::Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std:
 
 void Mesh::Draw(Shader &shader) 
 {
-      std::cout << "VAO: " << VAO
-              << ", Vertices: " << vertices.size()
-              << ", Indices: " << indices.size()
-              << std::endl;
+    //   std::cout << "VAO: " << VAO
+    //           << ", Vertices: " << vertices.size()
+    //           << ", Indices: " << indices.size()
+    //           << std::endl;
     unsigned int diffuseNr = 1;
     unsigned int specularNr = 1;
     for(unsigned int i = 0; i < textures.size(); i++)

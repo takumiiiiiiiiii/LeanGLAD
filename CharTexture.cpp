@@ -38,9 +38,9 @@ bool CharTexture::Init(){
             
             continue;
         }
-        std::cout << "code=" << static_cast<int>(c)
-          << " size=" << face->glyph->bitmap.width
-          << "x" << face->glyph->bitmap.rows << '\n';
+        // std::cout << "code=" << static_cast<int>(c)
+        //   << " size=" << face->glyph->bitmap.width
+        //   << "x" << face->glyph->bitmap.rows << '\n';
         unsigned int texture = 0;
         if (face->glyph->bitmap.width > 0 && face->glyph->bitmap.rows > 0)
         {

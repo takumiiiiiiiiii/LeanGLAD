@@ -12,8 +12,12 @@ Model::Model(std::string const &path, bool gamma)
 
 void Model::Draw(Shader &shader)
 {
-    for (unsigned int i = 0; i < meshes.size(); i++)
+    int f = 0;
+    for (unsigned int i = 0; i < meshes.size(); i++){
         meshes[i].Draw(shader);
+        f++;
+    }
+    // std::cout << "Mesh" << f << std::endl;
 }
 
 void Model::loadModel(std::string const &path)
@@ -28,29 +32,48 @@ void Model::loadModel(std::string const &path)
         std::cout << "ERROR::ASSIMP:: " << importer.GetErrorString() << std::endl;
         return;
     }
-    std::cout << "Mesh数:" << scene->mNumMeshes << std::endl;
+    // std::cout << "Mesh数:" << scene->mNumMeshes << std::endl;
     // std::cout << "Rootの子ノード数:" << scene->mNu << std::endl;
     directory = path.substr(0, path.find_last_of('/'));
-    processNode(scene->mRootNode, scene);
+    processNode(scene->mRootNode, scene, aiMatrix4x4());
 }
 
 
-void Model::processNode(aiNode *node, const aiScene *scene)
+void Model::processNode(
+    aiNode* node,
+    const aiScene* scene,
+    const aiMatrix4x4& parentTransform)
 {
+    const aiMatrix4x4 transform =
+        parentTransform * node->mTransformation;
+
+        aiVector3D scaling;
+aiVector3D rotation;
+aiVector3D position;
+transform.Decompose(scaling, rotation, position);
+
+std::cout << node->mName.C_Str()
+          << " scale: "
+          << scaling.x << ", "
+          << scaling.y << ", "
+          << scaling.z << '\n';
+
     for (unsigned int i = 0; i < node->mNumMeshes; i++)
     {
-        aiMesh *mesh = scene->mMeshes[node->mMeshes[i]];
-        meshes.push_back(processMesh(mesh, scene));
+        aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
+        meshes.push_back(processMesh(mesh, scene, transform));
     }
 
     for (unsigned int i = 0; i < node->mNumChildren; i++)
     {
-        processNode(node->mChildren[i], scene);
+        processNode(node->mChildren[i], scene, transform);
     }
 }
 
-Mesh Model::processMesh(aiMesh *mesh, const aiScene *scene)
+Mesh Model::processMesh(aiMesh *mesh, const aiScene *scene,const aiMatrix4x4& transform)
 {
+    aiMatrix3x3 normalTransform(transform);
+    normalTransform.Inverse().Transpose();
     std::vector<Vertex> vertices;
     std::vector<unsigned int> indices;
     std::vector<TextureMesh> textures;
@@ -58,20 +81,16 @@ Mesh Model::processMesh(aiMesh *mesh, const aiScene *scene)
     for (unsigned int i = 0; i < mesh->mNumVertices; i++)
     {
         Vertex vertex;
-        glm::vec3 vector;
-
-        vector.x = mesh->mVertices[i].x;
-        vector.y = mesh->mVertices[i].y;
-        vector.z = mesh->mVertices[i].z;
-        vertex.Position = vector;
+        const aiVector3D position = transform * mesh->mVertices[i];
+        vertex.Position = glm::vec3(position.x, position.y, position.z);
 
         if (mesh->HasNormals())
         {
-            vector.x = mesh->mNormals[i].x;
-            vector.y = mesh->mNormals[i].y;
-            vector.z = mesh->mNormals[i].z;
-            vertex.Normal = vector;
+            const aiVector3D normal =
+                normalTransform * mesh->mNormals[i];
+            vertex.Normal = glm::vec3(normal.x, normal.y, normal.z);
         }
+        glm::vec3 vector;
 
         if (mesh->mTextureCoords[0])
         {
@@ -186,7 +205,7 @@ unsigned int TextureFromFile(const char *path, const std::string &directory, boo
     }
     else
     {
-        std::cout << "Texture failed to load at path: " << path << std::endl;
+        std::cout << "Texture failed to load at filepath: " << filename << std::endl;
         stbi_image_free(data);
     }
 

@@ -407,7 +407,7 @@ void Game::UpdatePlaying(float dt){
         isGoalPrev = isGoal;
         return;
     }
-    std::cout << stageSelector.GetSelectedStageIndex()<<std::endl;
+    // std::cout << stageSelector.GetSelectedStageIndex()<<std::endl;
     isGoalPrev = isGoal;
     if(isBlocksSlect){
         if(!isBlocksSlectPrev){
@@ -535,6 +535,7 @@ void Game::UpdatePlaying(float dt){
     }
 
     //描画
+    EyeModel.SetScale(glm::vec3(0.01f));
     EyeModel.SetPosition(glm::vec3 {0.0});
     EyeModel.Draw(shader);
     player.Draw(shader);
@@ -586,6 +587,8 @@ void Game::UpdateEditor(float dt){
     //地形の描画
     shader.setInt("texture1",0);
     blockWorld.DrawAll(shader,dt);
+    EyeModel.SetPosition(glm::vec3 {0.0});
+    EyeModel.Draw(shader);
 
     //カメラ反映
     projection = glm::perspective(glm::radians(camera.Zoom), windowAspect, 0.1f, 100.0f);
