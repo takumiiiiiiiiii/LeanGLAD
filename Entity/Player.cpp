@@ -8,6 +8,7 @@
 Player::Player(CollisionMesh& groundCollision,BlockWorld& BlockWorld,const Transform& initialTransform, glm::vec3 size)
     : Object(initialTransform),
     cube(1.0f),
+    eyeModel("/Users/x23029xx/Documents/GitHub/LeanGLAD/EyeBall.fbx"),
     cubeModeSize(size),
     normalSize(size - glm::vec3(kPlayerNormalSizeReduction)),
       moveSpeed(6.0f),
@@ -25,6 +26,11 @@ void Player::Update(float deltaTime)
 
 void Player::Draw(Shader& shader)
 {
+    eyeModel.SetScale(glm::vec3(0.002f));
+    glm::vec3 eyeScale = glm::vec3 (0.0f,eyeModel.GetTransform().GetScale().y,0.0f);
+    eyeModel.SetPosition(transform.GetPosition() + glm::vec3(0.0f, size.y-size.y/4.0f, 0.0f));
+    eyeModel.Draw(shader);
+
     shader.setMat4("model", transform.GetModelMatrix());
     cube.SetTranformPosition(this->transform.GetPosition());
     cube.Draw(shader);
@@ -53,6 +59,12 @@ void Player::MoveWithCameraOrientation(Camera& camera, float deltaTime)
     {
         movement = glm::normalize(movement);
     }
+    
+    if(glm::length(movement) > 0.0001f){
+        float angle = glm::degrees(std::atan2(-movement.x, -movement.z));
+        eyeModel.GetTransform().SetRotation(glm::vec3(0.0f,angle,0.0f));
+    }
+
     // 移動量を変数に代入
     pendingMove += movement * moveSpeed * deltaTime; 
 }

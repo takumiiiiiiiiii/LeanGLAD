@@ -70,10 +70,6 @@ Game::Game()
           "../Shaders/VertexShaderChar.SHADER",
           "../Shaders/FragmentShaderChar.SHADER"
     )
-    ,
-    EyeModel(
-        "/Users/x23029xx/Documents/GitHub/LeanGLAD/EyeBall.fbx"
-    )
 {
 }
 
@@ -535,9 +531,6 @@ void Game::UpdatePlaying(float dt){
     }
 
     //描画
-    EyeModel.SetScale(glm::vec3(0.01f));
-    EyeModel.SetPosition(glm::vec3 {0.0});
-    EyeModel.Draw(shader);
     player.Draw(shader);
     player.TrunBlock(isBlocksSlect,blockWorld,dt);
     blockWorld.DrawAll(shader,dt);
@@ -587,9 +580,6 @@ void Game::UpdateEditor(float dt){
     //地形の描画
     shader.setInt("texture1",0);
     blockWorld.DrawAll(shader,dt);
-    EyeModel.SetPosition(glm::vec3 {0.0});
-    EyeModel.Draw(shader);
-
     //カメラ反映
     projection = glm::perspective(glm::radians(camera.Zoom), windowAspect, 0.1f, 100.0f);
     view = camera.GetViewMatrix();
@@ -735,7 +725,7 @@ void Game::ShowCursol(PlacedBlock* currentSelectBlock){
         LeftCursol.SetScale(showSize);
         LeftCursol.Draw(shader);
     }
-    std::cout <<sizeof(verticesTop) << std::endl;
+    // std::cout <<sizeof(verticesTop) << std::endl;
     float verticesDown[] = {
          1, -1, 0,
         -1, -1, 0,

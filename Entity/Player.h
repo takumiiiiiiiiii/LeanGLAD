@@ -10,6 +10,7 @@
 #include "../Camera.h"
 #include "../Phythiks/Kinematics.h"
 #include "../Collision/AABB.h"
+#include "ModelObject.h"
 
 class BlockWorld;
 //Shaderクラスの前方宣言
@@ -123,6 +124,8 @@ private:
     Kinematics kinematics;
     //描画に使用するオブジェクト
     Cube cube;
+    ModelObject eyeModel;
+    
 
     float moveSpeed;
 };
