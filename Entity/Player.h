@@ -65,6 +65,7 @@ public:
     bool getIsBlock() {return isBlock;}
 
 private:
+    // Camera& camera;
     AABB MakeAABB(const glm::vec3& position, const glm::vec3& size) const;
     //固有ID
     static inline int next_id_ = 1; // C++17以降はinline初期化が可能

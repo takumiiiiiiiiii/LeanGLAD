@@ -26,9 +26,14 @@ void Player::Update(float deltaTime)
 
 void Player::Draw(Shader& shader)
 {
-    eyeModel.SetScale(glm::vec3(0.002f));
-    glm::vec3 eyeScale = glm::vec3 (0.0f,eyeModel.GetTransform().GetScale().y,0.0f);
-    eyeModel.SetPosition(transform.GetPosition() + glm::vec3(0.0f, size.y-size.y/4.0f, 0.0f));
+    if(this->isBlock){
+
+    }else{
+        eyeModel.SetScale(glm::vec3(0.002f));
+        glm::vec3 eyeScale = glm::vec3 (0.0f,eyeModel.GetTransform().GetScale().y,0.0f);
+        eyeModel.SetPosition(transform.GetPosition() + glm::vec3(0.0f, size.y-size.y/4.0f, 0.0f));
+    }
+
     eyeModel.Draw(shader);
 
     shader.setMat4("model", transform.GetModelMatrix());
@@ -60,10 +65,11 @@ void Player::MoveWithCameraOrientation(Camera& camera, float deltaTime)
         movement = glm::normalize(movement);
     }
     
-    if(glm::length(movement) > 0.0001f){
+    if(glm::length(movement) > 0.0001f && !this->isBlock){
         float angle = glm::degrees(std::atan2(-movement.x, -movement.z));
         eyeModel.GetTransform().SetRotation(glm::vec3(0.0f,angle,0.0f));
     }
+
 
     // 移動量を変数に代入
     pendingMove += movement * moveSpeed * deltaTime; 
@@ -100,6 +106,7 @@ void Player::TrunBlock(bool isBlock,BlockWorld& blockWorld,float deltaTime){
 
     this->isBlock = isBlock;
     if(this->isBlock){
+        eyeModel.GetTransform().SetPosition(this->transform.GetPosition()+glm::vec3(0,0,-1)*(size.y/2.0f));
         //スムージング
         constexpr float Smoothness = 40.0f;
         float alphaSize = 1.0f - std::exp(-Smoothness * deltaTime);
