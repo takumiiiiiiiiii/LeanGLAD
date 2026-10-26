@@ -29,7 +29,7 @@ void Player::Draw(Shader& shader)
     if(this->isBlock){
 
     }else{
-        eyeModel.SetScale(glm::vec3(0.002f));
+        // eyeModel.SetScale(glm::vec3(0.002f));
         glm::vec3 eyeScale = glm::vec3 (0.0f,eyeModel.GetTransform().GetScale().y,0.0f);
         eyeModel.SetPosition(transform.GetPosition() + glm::vec3(0.0f, size.y-size.y/4.0f, 0.0f));
     }
@@ -37,7 +37,9 @@ void Player::Draw(Shader& shader)
     eyeModel.Draw(shader);
 
     shader.setMat4("model", transform.GetModelMatrix());
+    
     cube.SetTranformPosition(this->transform.GetPosition());
+        
     cube.Draw(shader);
 }
 
