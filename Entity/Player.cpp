@@ -26,21 +26,32 @@ void Player::Update(float deltaTime)
 
 void Player::Draw(Shader& shader)
 {
-    if(this->isBlock){
-
-    }else{
-        // eyeModel.SetScale(glm::vec3(0.002f));
-        glm::vec3 eyeScale = glm::vec3 (0.0f,eyeModel.GetTransform().GetScale().y,0.0f);
-        eyeModel.SetPosition(transform.GetPosition() + glm::vec3(0.0f, size.y-size.y/4.0f, 0.0f));
-    }
-
     eyeModel.Draw(shader);
-
+    Draw(shader, transform.GetPosition(),0);
     shader.setMat4("model", transform.GetModelMatrix());
-    
+}
+
+void Player::Draw(Shader& shader, const glm::vec3& eyeAnchor, float deltaTime)
+{
+    shader.setMat4("model", transform.GetModelMatrix());
+
     cube.SetTranformPosition(this->transform.GetPosition());
         
     cube.Draw(shader);
+
+    if(isBlock){
+        constexpr float Smoothness = 40.0f;
+        float alphaSize = 1.0f - std::exp(-Smoothness * deltaTime);
+        float alphaPos = 1.0f - std::exp(-Smoothness * deltaTime);
+        // カメラ位置を補間
+        glDisable(GL_DEPTH_TEST);
+        eyeModel.SetPosition(glm::mix(eyeModel.GetPosition(), eyeAnchor+glm::vec3(0,0,-1)*(size.y/2.0f), alphaSize));
+        eyeModel.Draw(shader);
+        glEnable(GL_DEPTH_TEST);
+    }else{
+        eyeModel.SetPosition(transform.GetPosition() + glm::vec3(0.0f, size.y-size.y/4.0f, 0.0f));
+        eyeModel.Draw(shader);
+    }
 }
 
 
@@ -108,7 +119,7 @@ void Player::TrunBlock(bool isBlock,BlockWorld& blockWorld,float deltaTime){
 
     this->isBlock = isBlock;
     if(this->isBlock){
-        eyeModel.GetTransform().SetPosition(this->transform.GetPosition()+glm::vec3(0,0,-1)*(size.y/2.0f));
+        // eyeModel.GetTransform().SetPosition(this->transform.GetPosition()+glm::vec3(0,0,-1)*(size.y/2.0f));
         //スムージング
         constexpr float Smoothness = 40.0f;
         float alphaSize = 1.0f - std::exp(-Smoothness * deltaTime);

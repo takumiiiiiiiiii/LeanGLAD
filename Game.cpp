@@ -352,7 +352,6 @@ void Game::UpdatePlaying(float dt){
     }
     //ゴール判定
     if(isGoal){
-
         goalSequencer.Update(dt);
         GoalAnimation(dt);
         //描画
@@ -529,12 +528,17 @@ void Game::UpdatePlaying(float dt){
             player.JumpInput();
         }
     }
-
-    //描画
-    player.Draw(shader);
-    player.TrunBlock(isBlocksSlect,blockWorld,dt);
     blockWorld.DrawAll(shader,dt);
     if(isBlocksSlect) ShowCursol(selectPlacedBlock);
+    //描画
+    if (isBlocksSlect && selectPlacedBlock) {
+        player.Draw(shader, selectPlacedBlock->position,dt);
+    } else {
+        player.Draw(shader, player.GetPosition(),dt);
+    }
+    player.TrunBlock(isBlocksSlect,blockWorld,dt);
+
+
 
     //カメラ反映
     projection = glm::perspective(glm::radians(camera.Zoom), windowAspect, 0.1f, 100.0f);

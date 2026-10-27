@@ -37,6 +37,7 @@ public:
     explicit Player(CollisionMesh& groundCollision,BlockWorld& blockWorld,const Transform& initialTransform = Transform(), glm::vec3 size = glm::vec3(1.0f));
     void Update(float deltaTime) override;
     void Draw(Shader& shader) override;
+    void Draw(Shader& shader, const glm::vec3& eyeAnchor ,float deltaTime);
 
     //操作
     void MoveWithCameraOrientation(Camera& camera, float deltaTime);
@@ -113,6 +114,7 @@ private:
     //サイズ
     glm::vec3 size{0.0f};
     glm::vec3 cubeModeSize;
+    glm::vec3 cubeModeSelectPosition;
     glm::vec3 normalSize;
 
     //
