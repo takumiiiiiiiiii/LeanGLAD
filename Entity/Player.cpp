@@ -45,6 +45,7 @@ void Player::Draw(Shader& shader, const glm::vec3& eyeAnchor, float deltaTime)
         float alphaSize = 1.0f - std::exp(-Smoothness * deltaTime);
         // カメラ位置を補間
         glDisable(GL_DEPTH_TEST);
+        eyeModel.GetTransform().SetRotation(glm::vec3(0.0f,0,0.0f));
         eyeModel.SetPosition(glm::mix(eyeModel.GetPosition(), eyeAnchor+glm::vec3(0,0,-1)*(size.y/2.0f), alphaSize));
         eyeModel.Draw(shader);
         
