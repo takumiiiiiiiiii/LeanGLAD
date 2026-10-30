@@ -491,11 +491,7 @@ void Game::UpdatePlaying(float dt){
         if(PlacedBlockPrev!=selectPlacedBlock){
             audioManager.playSE("Select");
         }
-        // if(blockWorld.CheckBlockSelectedPos(movePos)&&movePos!=selectPlacedBlock->position){
-        //     std::cout << "isBlock" << std::endl;
-        //     selectPlacedBlock= blockWorld.GetBlockSelected(movePos);
-            
-        // }
+
         camera.Follow(selectPlacedBlock->position,dt);
         camera.FollowRotateSnap(selectPlacedBlock->position, dt);
         // camera.FollowRotate(selectPlacedBlock->position, 100.0,dt);
@@ -507,7 +503,6 @@ void Game::UpdatePlaying(float dt){
             audioManager.playSE("Small");
             //移動地点のブロックを削除
             blockWorld.DeleteBlockSelected(player.GetPosition(),"Cube");
-            //
             if(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale())!=selectPlacedBlock->position){
                 glm::vec3 selectBlockPos = selectPlacedBlock->position;
                 glm::vec3 selectBlockSize = selectPlacedBlock->objectSize;
@@ -515,7 +510,6 @@ void Game::UpdatePlaying(float dt){
                 blockWorld.PlaceBlock(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale()), "Cube", player.getCubemodeScale(), true);
                 player.SetPosition(selectBlockPos); 
                 player.SetScale(selectBlockSize);
-                
             }
         }
         isBlocksSlectPrev = false;

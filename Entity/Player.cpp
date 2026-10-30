@@ -33,6 +33,7 @@ void Player::Draw(Shader& shader)
 
 void Player::Draw(Shader& shader, const glm::vec3& eyeAnchor, float deltaTime)
 {
+    glm::vec3 PlayerPosition = this->transform.GetPosition();
     shader.setMat4("model", transform.GetModelMatrix());
 
     cube.SetTranformPosition(this->transform.GetPosition());
@@ -42,14 +43,25 @@ void Player::Draw(Shader& shader, const glm::vec3& eyeAnchor, float deltaTime)
     if(isBlock){
         constexpr float Smoothness = 40.0f;
         float alphaSize = 1.0f - std::exp(-Smoothness * deltaTime);
-        float alphaPos = 1.0f - std::exp(-Smoothness * deltaTime);
         // カメラ位置を補間
         glDisable(GL_DEPTH_TEST);
         eyeModel.SetPosition(glm::mix(eyeModel.GetPosition(), eyeAnchor+glm::vec3(0,0,-1)*(size.y/2.0f), alphaSize));
         eyeModel.Draw(shader);
+        
         glEnable(GL_DEPTH_TEST);
     }else{
-        eyeModel.SetPosition(transform.GetPosition() + glm::vec3(0.0f, size.y-size.y/4.0f, 0.0f));
+        constexpr float Smoothness = 20.0f;
+        float alphaSize = 1.0f - std::exp(-Smoothness * deltaTime);
+        // カメラ位置を補間
+        if(kinematics.velocity.y>0.01f){//上昇中
+            eyeModel.SetPosition(transform.GetPosition() + glm::vec3(0.0f, size.y-size.y/4.0f, 0.0f));
+        }else{
+            glm::vec3 smoothPos = glm::mix(eyeModel.GetPosition(), transform.GetPosition() + glm::vec3(0.0f, size.y-size.y/4.0f, 0.0f), alphaSize);
+            float SmoothY = smoothPos.y;
+            eyeModel.SetPosition(glm::vec3 (PlayerPosition.x,SmoothY,PlayerPosition.z));
+            // eyeModel.SetPosition(glm::mix(eyeModel.GetPosition(), transform.GetPosition() + glm::vec3(0.0f, size.y-size.y/4.0f, 0.0f), alphaSize));
+        }
+        
         eyeModel.Draw(shader);
     }
 }
