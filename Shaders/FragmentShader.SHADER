@@ -18,8 +18,7 @@ struct Material {
 
 
 struct Light {
-    vec3 position;
-  
+    vec3 direction;
     vec3 ambient;
     vec3 diffuse;
     vec3 specular;
@@ -34,6 +33,7 @@ uniform bool isLightSource;
 uniform vec3 viewPos;//カメラ位置
 void main()
 {
+    
     if (isLightSource)
     {
         FragColor = vec4(lightMarkerColor, 1.0);
@@ -44,7 +44,7 @@ void main()
     vec3 ambient = light.ambient * vec3(texture(material.diffuse, TexCoord));
     //拡散光
     vec3 norm = normalize(Normal);//法線ベクトルの正規化
-    vec3 lightDir = normalize(lightPos - FragPos);//照らされるピクセルからライトへのベクトル
+    vec3 lightDir = normalize(-light.direction);
     float diff = max(dot(norm, lightDir), 0.0);//二つのベクトルの内積により角度を求める(長さ1のベクトルの内積は間の角度になる)
     vec3 diffuse = light.diffuse * diff * vec3(texture(material.diffuse, TexCoord));
 

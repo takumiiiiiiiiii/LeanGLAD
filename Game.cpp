@@ -138,13 +138,15 @@ void Game::Initialize()
     shader.setVec3("material.specular", glm::vec3(0.5f,0.5f,0.5f));
     shader.setFloat("material.shininess", 32.0f);
     //ライト
+    shader.setVec3("light.direction",glm::vec3(-0.2f, -1.0f, -0.3f)); 	    
     shader.setVec3("light.ambient",  glm::vec3(0.2f, 0.2f, 0.2f));
     shader.setVec3("light.diffuse",  glm::vec3(0.5f, 0.5f, 0.5f)); // darken diffuse light a bit
     shader.setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f)); 
     player.SetblockWorld(&blockWorld);
-    // shader.setInt("material.specular", 1);
-    // glActiveTexture(GL_TEXTURE1);
-    // glBindTexture(GL_TEXTURE_2D, specularMapTexture->GetID()); 
+    //ふちだけ鏡面反射させるテクスチャを貼る
+    shader.setInt("material.specular", 1);
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, specularMapTexture->GetID()); 
      
 
     stageSelector.detectStages("/Users/x23029xx/Documents/GitHub/LeanGLAD/Stages");
