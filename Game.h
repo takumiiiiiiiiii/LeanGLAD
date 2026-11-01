@@ -24,6 +24,7 @@
 #include "Audio.h"
 #include "AudioManager.h"
 #include "CharTexture.h"
+#include <memory>
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void scroll_callback(GLFWwindow* window, double xpos, double ypos);
 
@@ -102,6 +103,7 @@ class Game{
     Sequencer goalSequencer;
 
     AudioManager audioManager;
+    std::unique_ptr<Cube> lightCube;
 
     //
     float endingCameraFollowDistance=8;
@@ -124,6 +126,7 @@ class Game{
     void GoalAnimation(float deltaTime);
     void ShowCursol(PlacedBlock* placedBlock);
     void ShowEye(PlacedBlock* currentSelectBlock,float deltaTime);
+    void DrawLight();
 
 
     private:

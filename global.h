@@ -8,3 +8,4 @@ extern const unsigned int SCR_HEIGHT;
 extern float windowAspect;
 extern int framebufferWidth;
 extern int framebufferHeight;
+extern glm::vec3 lightPos;

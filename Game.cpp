@@ -111,6 +111,7 @@ void Game::Initialize()
     poseTextTexture = std::make_unique<Texture>("../Textures/PoseMenew.png");
     whiteTexture = std::make_unique<Texture>("../Textures/white.png");
     blackTexture = std::make_unique<Texture>("../Textures/black.png");
+    lightCube = std::make_unique<Cube>(1.0f);
 
     blockTextures = BlockTextures{
         cubeTexture->GetID(),
@@ -126,6 +127,10 @@ void Game::Initialize()
     shader.use();
     shader.setInt("texture1",0);
     shader.setInt("texture2",1);
+    shader.setVec3("lightColor",glm::vec3(1,1,1));
+    shader.setVec3("lightMarkerColor",glm::vec3(1.0f,0.85f,0.2f));
+    shader.setVec3("lightPos",lightPos);
+    shader.setInt("isLightSource",0);
     player.SetblockWorld(&blockWorld);
 
 
@@ -258,6 +263,7 @@ void Game::UpdateStageSelect(float dt){
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     shader.use();
+    shader.setVec3("lightPos",lightPos);
     stageSelector.handleInput();
     stageSelector.Draw(shader);
     camera.Follow(stageSelector.GetStageCubePosition(),dt);
@@ -271,6 +277,7 @@ void Game::UpdateStageSelect(float dt){
     view = camera.GetViewMatrix();
     shader.setMat4("projection", projection);
     shader.setMat4("view",view);
+    DrawLight();
 
     //ステージセレクトテキスト
     shader2D.use();
@@ -329,6 +336,7 @@ void Game::UpdatePlaying(float dt){
     }
 
     shader.use();
+    shader.setVec3("lightPos",lightPos);
     //カメラの移動
     //テクスチャをミックスする度合いを変更
     // trans = glm::rotate(trans, (float)glfwGetTime(), glm::vec3(0.0f, 0.0f, 1.0f));
@@ -363,6 +371,7 @@ void Game::UpdatePlaying(float dt){
         view = camera.GetViewMatrix();
         shader.setMat4("projection", projection);
         shader.setMat4("view",view);
+        DrawLight();
         if(goalAnimationStep == 2){
             shader2D.use();
             Sprite2D goalMessage(goalTextTexture->GetID(),goalTextTexture->GetWidth(),goalTextTexture->GetHeight());
@@ -539,6 +548,7 @@ void Game::UpdatePlaying(float dt){
     view = camera.GetViewMatrix();
     shader.setMat4("projection", projection);
     shader.setMat4("view",view);
+    DrawLight();
 
     irisTransition.Update(dt);
     irisTransition.Draw(framebufferWidth,framebufferHeight);
@@ -562,6 +572,7 @@ void Game::UpdateEditor(float dt){
         state = GameState::Playing;
     }
     shader.use();
+    shader.setVec3("lightPos",lightPos);
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -583,6 +594,17 @@ void Game::UpdateEditor(float dt){
     view = camera.GetViewMatrix();
     shader.setMat4("projection", projection);
     shader.setMat4("view",view);
+    DrawLight();
+}
+
+void Game::DrawLight(){
+    shader.use();
+    shader.setInt("isLightSource",1);
+    shader.setVec3("viewPos",camera.Position); 
+    lightCube->SetTranformPosition(lightPos);
+    lightCube->SetScale(glm::vec3(0.2f));
+    lightCube->Draw(shader);
+    shader.setInt("isLightSource",0);
 }
 
  void Game::UpdateEnding(float dt){

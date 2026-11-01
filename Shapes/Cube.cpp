@@ -11,8 +11,6 @@ Cube::Cube(float input_size, GLuint textureID)
    CubeInit(input_size);
 }
 
-
-
 Cube::~Cube()
 {
     glDeleteVertexArrays(1, &VAO);
@@ -30,6 +28,7 @@ void Cube::Draw(Shader& shader)
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, 36);
     glBindVertexArray(0);
+    
 }
 
 void Cube::SetTexture(GLuint textureID)
