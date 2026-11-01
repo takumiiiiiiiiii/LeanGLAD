@@ -111,6 +111,7 @@ void Game::Initialize()
     poseTextTexture = std::make_unique<Texture>("../Textures/PoseMenew.png");
     whiteTexture = std::make_unique<Texture>("../Textures/white.png");
     blackTexture = std::make_unique<Texture>("../Textures/black.png");
+    specularMapTexture = std::make_unique<Texture>("../Textures/container2_specular.png");
     lightCube = std::make_unique<Cube>(1.0f);
 
     blockTextures = BlockTextures{
@@ -131,8 +132,20 @@ void Game::Initialize()
     shader.setVec3("lightMarkerColor",glm::vec3(1.0f,0.85f,0.2f));
     shader.setVec3("lightPos",lightPos);
     shader.setInt("isLightSource",0);
+    //マテリアル
+    shader.setVec3("material.ambient", glm::vec3(1.0f,1.0f,1.0f));
+    shader.setVec3("material.diffuse", glm::vec3(1.0f,1.0f,1.0f));
+    shader.setVec3("material.specular", glm::vec3(0.5f,0.5f,0.5f));
+    shader.setFloat("material.shininess", 32.0f);
+    //ライト
+    shader.setVec3("light.ambient",  glm::vec3(0.2f, 0.2f, 0.2f));
+    shader.setVec3("light.diffuse",  glm::vec3(0.5f, 0.5f, 0.5f)); // darken diffuse light a bit
+    shader.setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f)); 
     player.SetblockWorld(&blockWorld);
-
+    // shader.setInt("material.specular", 1);
+    // glActiveTexture(GL_TEXTURE1);
+    // glBindTexture(GL_TEXTURE_2D, specularMapTexture->GetID()); 
+     
 
     stageSelector.detectStages("/Users/x23029xx/Documents/GitHub/LeanGLAD/Stages");
     stageSelector.SetCubesTexture(cubeTexture->GetID());

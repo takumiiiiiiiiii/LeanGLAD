@@ -4,12 +4,18 @@ out vec4 FragColor;
 in vec2 TexCoord;
 in vec3 Normal;
 in vec3 FragPos;
-struct Material
-{
-    sampler2D texture_diffuse1;
-    sampler2D texture_diffuse2;
-    sampler2D texture_specular1;
-};
+// struct Material
+// {
+//     sampler2D texture_diffuse1;
+//     sampler2D texture_diffuse2;
+//     sampler2D texture_specular1;
+// };
+struct Material {
+    sampler2D diffuse;
+    sampler2D specular;
+    float shininess;
+}; 
+
 
 struct Light {
     vec3 position;
@@ -18,7 +24,8 @@ struct Light {
     vec3 diffuse;
     vec3 specular;
 };
-
+uniform Light light;  
+uniform sampler2D texture1;
 uniform Material material;
 uniform vec3 lightColor;
 uniform vec3 lightMarkerColor;
@@ -34,24 +41,20 @@ void main()
     }
 
     //環境光
-    float ambientStrength = 0.2;
-    vec3 ambient = ambientStrength * lightColor;
+    vec3 ambient = light.ambient * vec3(texture(material.diffuse, TexCoord));
     //拡散光
     vec3 norm = normalize(Normal);//法線ベクトルの正規化
     vec3 lightDir = normalize(lightPos - FragPos);//照らされるピクセルからライトへのベクトル
     float diff = max(dot(norm, lightDir), 0.0);//二つのベクトルの内積により角度を求める(長さ1のベクトルの内積は間の角度になる)
-    vec3 diffuse = diff * lightColor;
+    vec3 diffuse = light.diffuse * diff * vec3(texture(material.diffuse, TexCoord));
 
     //鏡面反射
-    float specularStrength = 0.5;//ハイライトの強さ
-    vec3 viewDir = normalize(viewPos - FragPos);///照らされるピクセルからカメラへのベクトル
-    vec3 reflectDir = reflect(-lightDir, norm);//カメラからピクセルの向きの光がnormに反射した時のベクトル
-    float spec = pow(max(dot(viewDir, reflectDir), 0.0), 128);//反射光がカメラに届くか計算し、powにより反射方向とカメラ方向が一致した時は光るようになる
-    vec3 specular = specularStrength * spec * lightColor;
-
-    vec3 result = (ambient + diffuse + specular) * vec3(texture(material.texture_diffuse1, TexCoord));
+    vec3 viewDir = normalize(viewPos - FragPos);
+    vec3 reflectDir = reflect(-lightDir, norm);  
+    float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
+    vec3 specular = light.specular * spec * vec3(texture(material.specular, TexCoord));
+    vec3 result = (ambient + diffuse + specular) * vec3(texture(texture1, TexCoord));
 
     FragColor = vec4(result, 1.0);
 
-    
 }

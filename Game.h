@@ -78,6 +78,7 @@ class Game{
     std::unique_ptr<Texture> poseTextTexture;
     std::unique_ptr<Texture> whiteTexture;
     std::unique_ptr<Texture> blackTexture;
+    std::unique_ptr<Texture> specularMapTexture;
 
     
 
