@@ -13,7 +13,12 @@ namespace
     float lastY = 300.0f;
     bool firstMouse = true;
 }
-
+glm::vec3 pointLightPositions[] = {
+	glm::vec3( 0.7f,  0.2f,  2.0f),
+	glm::vec3( 2.3f, -3.3f, -4.0f),
+	glm::vec3(-4.0f,  2.0f, -12.0f),
+	glm::vec3( 0.0f,  0.0f, -3.0f)
+};  
 void mouse_callback(GLFWwindow* window, double xpos, double ypos)
 {
     
@@ -128,9 +133,6 @@ void Game::Initialize()
     shader.use();
     shader.setInt("texture1",0);
     shader.setInt("texture2",1);
-    shader.setVec3("lightColor",glm::vec3(1,1,1));
-    shader.setVec3("lightMarkerColor",glm::vec3(1.0f,0.85f,0.2f));
-    shader.setVec3("lightPos",lightPos);
     shader.setInt("isLightSource",0);
     //マテリアル
     shader.setVec3("material.ambient", glm::vec3(1.0f,1.0f,1.0f));
@@ -138,10 +140,12 @@ void Game::Initialize()
     shader.setVec3("material.specular", glm::vec3(0.5f,0.5f,0.5f));
     shader.setFloat("material.shininess", 32.0f);
     //ライト
-    shader.setVec3("light.direction",glm::vec3(-0.2f, -1.0f, -0.3f)); 	    
-    shader.setVec3("light.ambient",  glm::vec3(0.2f, 0.2f, 0.2f));
-    shader.setVec3("light.diffuse",  glm::vec3(0.5f, 0.5f, 0.5f)); // darken diffuse light a bit
-    shader.setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f)); 
+    // shader.setVec3("light.direction",glm::vec3(-0.2f, -1.0f, -0.3f)); 	    
+    // shader.setVec3("light.ambient",  glm::vec3(0.2f, 0.2f, 0.2f));
+    // shader.setVec3("light.diffuse",  glm::vec3(0.5f, 0.5f, 0.5f)); // darken diffuse light a bit
+    // shader.setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f)); 
+
+    // shader.setFloat("pointLights[0].constant", 1.0f);
     player.SetblockWorld(&blockWorld);
     //ふちだけ鏡面反射させるテクスチャを貼る
     shader.setInt("material.specular", 1);
@@ -613,6 +617,54 @@ void Game::UpdateEditor(float dt){
 }
 
 void Game::DrawLight(){
+    // directional light
+        shader.setVec3("dirLight.direction", glm::vec3(-0.2f, -1.0f, -0.3f));
+        shader.setVec3("dirLight.ambient", glm::vec3(0.9f, 0.9f, 0.9f));
+        shader.setVec3("dirLight.diffuse", glm::vec3(0.4f, 0.4f, 0.4f));
+        shader.setVec3("dirLight.specular", glm::vec3(0.5f, 0.5f, 0.5f));
+        // point light 1
+        shader.setVec3("pointLights[0].position", pointLightPositions[0]);
+        shader.setVec3("pointLights[0].ambient", glm::vec3(0.05f, 0.05f, 0.05f));
+        shader.setVec3("pointLights[0].diffuse", glm::vec3(0.8f, 0.8f, 0.8f));
+        shader.setVec3("pointLights[0].specular", glm::vec3(1.0f, 1.0f, 1.0f));
+        shader.setFloat("pointLights[0].constant", 1.0f);
+        shader.setFloat("pointLights[0].linear", 0.09f);
+        shader.setFloat("pointLights[0].quadratic", 0.032f);
+        // point light 2
+        shader.setVec3("pointLights[1].position", pointLightPositions[1]);
+        shader.setVec3("pointLights[1].ambient", glm::vec3(0.05f, 0.05f, 0.05f));
+        shader.setVec3("pointLights[1].diffuse", glm::vec3(0.8f, 0.8f, 0.8f));
+        shader.setVec3("pointLights[1].specular", glm::vec3(1.0f, 1.0f, 1.0f));
+        shader.setFloat("pointLights[1].constant", 1.0f);
+        shader.setFloat("pointLights[1].linear", 0.09f);
+        shader.setFloat("pointLights[1].quadratic", 0.032f);
+        // point light 3
+        shader.setVec3("pointLights[2].position", pointLightPositions[2]);
+        shader.setVec3("pointLights[2].ambient", glm::vec3(0.05f, 0.05f, 0.05f));
+        shader.setVec3("pointLights[2].diffuse", glm::vec3(0.8f, 0.8f, 0.8f));
+        shader.setVec3("pointLights[2].specular", glm::vec3(1.0f, 1.0f, 1.0f));
+        shader.setFloat("pointLights[2].constant", 1.0f);
+        shader.setFloat("pointLights[2].linear", 0.09f);
+        shader.setFloat("pointLights[2].quadratic", 0.032f);
+        // point light 4
+        shader.setVec3("pointLights[3].position", pointLightPositions[3]);
+        shader.setVec3("pointLights[3].ambient", glm::vec3(0.05f, 0.05f, 0.05f));
+        shader.setVec3("pointLights[3].diffuse", glm::vec3(0.8f, 0.8f, 0.8f));
+        shader.setVec3("pointLights[3].specular", glm::vec3(1.0f, 1.0f, 1.0f));
+        shader.setFloat("pointLights[3].constant", 1.0f);
+        shader.setFloat("pointLights[3].linear", 0.09f);
+        shader.setFloat("pointLights[3].quadratic", 0.032f);
+        // spotLight
+        shader.setVec3("spotLight.position", camera.Position);
+        shader.setVec3("spotLight.direction", camera.Front);
+        shader.setVec3("spotLight.ambient", glm::vec3(0.0f, 0.0f, 0.0f));
+        shader.setVec3("spotLight.diffuse", glm::vec3(1.0f, 1.0f, 1.0f));
+        shader.setVec3("spotLight.specular", glm::vec3(1.0f, 1.0f, 1.0f));
+        shader.setFloat("spotLight.constant", 1.0f);
+        shader.setFloat("spotLight.linear", 0.09f);
+        shader.setFloat("spotLight.quadratic", 0.032f);
+        shader.setFloat("spotLight.cutOff", glm::cos(glm::radians(12.5f)));
+        shader.setFloat("spotLight.outerCutOff", glm::cos(glm::radians(15.0f)));
     shader.use();
     shader.setInt("isLightSource",1);
     shader.setVec3("viewPos",camera.Position); 
@@ -620,7 +672,7 @@ void Game::DrawLight(){
     lightCube->SetScale(glm::vec3(0.2f));
     lightCube->Draw(shader);
     shader.setInt("isLightSource",0);
-}
+}  
 
  void Game::UpdateEnding(float dt){
     if(Input::IsBecomeBlockJustPressed()){
