@@ -37,7 +37,8 @@ class BlockWorld
 {
 public:
     explicit BlockWorld(CollisionMesh& collisionMesh, float cubeSize = 1.0f);
-
+    //ファイルからステージ情報を読み込む
+    bool LoadCubeStateFromFile(const std::string& filepath);
     void SetBlockTextures(const BlockTextures& textures);
     // worldPosにオブジェクトを配置する（objectTypeとsizeで種類とサイズを指定）
     // @param worldPos ワールド座標
@@ -72,8 +73,6 @@ public:
     //キューブのサイズを取得
     float Getcubesize() {return cubeSize;};
     //オブジェクトをセットする
-
-
     glm::vec3 parseLine (const std::string& line, std::size_t lineNumber) const;
     std::vector<glm::vec3> readCoordinatesFromFile(const std::string& filepath) const;
     
@@ -87,7 +86,7 @@ public:
     ParsedBlockData parseBlockLine(const std::string& line, std::size_t lineNumber) const;
     std::vector<ParsedBlockData> readBlockDataFromFile(const std::string& filepath) const;
 
-    bool LoadCubeStateFromFile(const std::string& filepath);
+
     //入力AABBにあたっている全てのオブジェクトを取得
     std::vector<PlacedBlock*> GetOverlappingBlocks(const AABB& playerAABB);
 private:

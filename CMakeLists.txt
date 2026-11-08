@@ -90,6 +90,7 @@ add_executable(OpenGLTest
     Entity/ModelObject.cpp
     LightManager.cpp
     PointLight.cpp
+    PlayerBlockSelect.cpp
 )
 if(APPLE AND OpenAL_CONFIG)
     target_compile_definitions(OpenGLTest PRIVATE LEANGLAD_OPENAL_SOFT)

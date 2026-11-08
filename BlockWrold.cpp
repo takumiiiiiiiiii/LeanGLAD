@@ -9,7 +9,27 @@ BlockWorld::BlockWorld(CollisionMesh& collisionMesh, float cubeSize)
     
 }
 
+bool BlockWorld::LoadCubeStateFromFile(const std::string& filepath)
+{
+    try {
+        const std::vector<ParsedBlockData> blockDataList =
+            readBlockDataFromFile(filepath);
 
+        std::cout << "読み込み成功: "
+                  << blockDataList.size()
+                  << " 個のオブジェクト\n";
+
+        for (const auto& blockData : blockDataList) {
+            SetObj(blockData.position,blockData.objectType,blockData.objectSize,blockData.isShown);
+        }
+        return true;
+    }
+    catch (const std::exception& e) {
+        std::cerr << "ファイル読み込みエラー: "
+                  << e.what() << "\n";
+        return false;
+    }
+}
 
 void BlockWorld::SetBlockTextures(const BlockTextures& inputTextures){
     textures = inputTextures;
@@ -376,7 +396,6 @@ std::vector<BlockWorld::ParsedBlockData> BlockWorld::readBlockDataFromFile(const
             // パースエラーの場合もデータを追加しないで続行
         }
     }
- 
     if (ifs.bad()) {
         throw std::runtime_error("読み込み中にエラーが発生しました: " + filepath);
     }
@@ -384,27 +403,7 @@ std::vector<BlockWorld::ParsedBlockData> BlockWorld::readBlockDataFromFile(const
     return blockData;
 }
 
-bool BlockWorld::LoadCubeStateFromFile(const std::string& filepath)
-{
-    try {
-        const std::vector<ParsedBlockData> blockDataList =
-            readBlockDataFromFile(filepath);
 
-        std::cout << "読み込み成功: "
-                  << blockDataList.size()
-                  << " 個のオブジェクト\n";
-
-        for (const auto& blockData : blockDataList) {
-            SetObj(blockData.position,blockData.objectType,blockData.objectSize,blockData.isShown);
-        }
-        return true;
-    }
-    catch (const std::exception& e) {
-        std::cerr << "ファイル読み込みエラー: "
-                  << e.what() << "\n";
-        return false;
-    }
-}
 
 
  PlacedBlock*  BlockWorld::SetObj(

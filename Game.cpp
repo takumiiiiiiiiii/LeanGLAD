@@ -206,9 +206,7 @@ void Game::Update(float dt){
 
 
 void Game::UpdateTitle(float dt){
-    //  audioManager.playSE("Jump");    
-    
-
+    //タイトル画面から移動
     if(Input::IsJumpJustPressed()){
         stageSelector.SetSelectedStageIndex(0);
         state = GameState::Playing;
@@ -221,7 +219,7 @@ void Game::UpdateTitle(float dt){
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
+    
     glDepthMask(GL_FALSE); // 透過描画中は深度バッファへの書き込みを止める
 
     //動画を描画
@@ -441,9 +439,6 @@ void Game::UpdatePlaying(float dt){
         right = glm::sign(right);
 
         glm::vec3 cameraUp = camera.Up;
-        glm::vec3 Up = {0.0,1.0,0.0};
-        glm::vec3 Down = {0.0,-1.0,0.0};
-        glm::vec3 verticalAABBSize = {1.0,0.0,1.0};
 
         glm::vec3 movement(0.0f);
         //選択しているブロック座標
@@ -453,12 +448,12 @@ void Game::UpdatePlaying(float dt){
         float blockMinSizeHalf = 0.5f;
         float aabbPadding = 0.95;
         //
-        glm::vec3 selectBlockPosUp = selectBlockPos + (selectBlockSizeHalf  + blockMinSizeHalf) *Up;
-        glm::vec3 selectBlockPosDown = selectBlockPos + (selectBlockSizeHalf  + blockMinSizeHalf) *Down;
+        glm::vec3 selectBlockPosUp = selectBlockPos + (selectBlockSizeHalf  + blockMinSizeHalf) * Vector3Constants::Up;
+        glm::vec3 selectBlockPosDown = selectBlockPos + (selectBlockSizeHalf  + blockMinSizeHalf) * Vector3Constants::Down;
         AABB UpBlockAABB,DownBlockAABB;
         //選択ブロックのaabb
-        UpBlockAABB.Set(selectBlockPosUp,selectBlockSize*verticalAABBSize*aabbPadding);
-        DownBlockAABB.Set(selectBlockPosDown,selectBlockSize*verticalAABBSize*aabbPadding);
+        UpBlockAABB.Set(selectBlockPosUp,selectBlockSize * Vector3Constants::HorizontalAABBSize * aabbPadding);
+        DownBlockAABB.Set(selectBlockPosDown,selectBlockSize * Vector3Constants::HorizontalAABBSize * aabbPadding);
 
         bool isUpBlock = blockWorld.CheckBlockSelectedAABB(UpBlockAABB);
         bool isDownBlock = blockWorld.CheckBlockSelectedAABB(DownBlockAABB);
@@ -470,7 +465,7 @@ void Game::UpdatePlaying(float dt){
 
         //ブロックの上か下にブロックがある場合は上下移動を優先する
         if(isUpBlock||isDownBlock){
-            movement += Up*Input::GetJustMoveInput().y;
+            movement += Vector3Constants::Up * Input::GetJustMoveInput().y;
             if(!isUpBlock&&movement.y>0){//上にブロックがない場合は奥に
                 movement.y = 0;
                 movement += front*Input::GetJustMoveInput().y;
