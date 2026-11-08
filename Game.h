@@ -111,7 +111,6 @@ class Game{
 
     Game();
     void Initialize();
-    void Shutdown();
     void Update(float dt);
     void UpdateTitle(float dt);
     void UpdateStageSelect(float dt);

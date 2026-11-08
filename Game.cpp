@@ -80,30 +80,27 @@ Game::Game()
 
 void Game::Initialize()
 {
+    //フラグ初期化
     isPose = false;
+    isGoal = false;
+    isGoalPrev = false;
+    //seの読み込み
     audioManager.loadSE("Jump","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/jump.wav");
     audioManager.loadSE("Select","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/select.wav");
     audioManager.loadSE("Big","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/big.wav");
     audioManager.loadSE("Small","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/small.wav");
     audioManager.loadSE("Clear","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/stageClear.wav");
     videoTexture.load("../PlayVideo.mov");
-   
-    videoTexture.setFlipVertical(true);   // 上下反転(映像が逆さまに映る場合)
+    //ビデオの読み込み
+    videoTexture.setFlipVertical(true);   // 上下反転(
     videoTexture.setLooping(true); // 終端でループ再生
-    isGoal = false;
-    isGoalPrev = false;
+
     // ★ アルファブレンディングを有効化
     glEnable(GL_BLEND);
     // 重なり合った際の色の計算方法を指定 (前景色のAlpha値で合成)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    player.SetPosition(glm::vec3{0.0,0.01f,0.0});
-
-
-
-    // //シェーダーの作成
-    // shader = Shader("../Shaders/VertexShader.SHADER", "../Shaders/FragmentShader.SHADER");
-    // ★ OpenGL初期化完了後にテクスチャを読み込む
+    //テクスチャ読み込み(OpenGL初期化完了後に)
     cubeTexture = std::make_unique<Texture>("../Textures/NormalBox.png");
     wallTexture = std::make_unique<Texture>("../Textures/wall.png");
     logoTexture = std::make_unique<Texture>("../Textures/title.png");
@@ -118,7 +115,6 @@ void Game::Initialize()
     blackTexture = std::make_unique<Texture>("../Textures/black.png");
     specularMapTexture = std::make_unique<Texture>("../Textures/container2_specular.png");
     lightCube = std::make_unique<Cube>(1.0f);
-
     blockTextures = BlockTextures{
         cubeTexture->GetID(),
         wallTexture->GetID(),
@@ -127,44 +123,38 @@ void Game::Initialize()
         cubeTexture->GetID()
     };
     blockWorld.SetBlockTextures(blockTextures);
+
+    //プレイヤー初期設定
+    player.SetPosition(glm::vec3{0.0,0.01f,0.0});
     player.SetTexture(cubeTexture->GetID());
+
+    //シェーダ使用
     shader2D.use();
     shader2D.setInt("texture1", 0);
     shader.use();
-    shader.setInt("texture1",0);
-    shader.setInt("texture2",1);
-    shader.setInt("isLightSource",0);
-    //マテリアル
+    //マテリアル設定
     shader.setVec3("material.ambient", glm::vec3(1.0f,1.0f,1.0f));
     shader.setVec3("material.diffuse", glm::vec3(1.0f,1.0f,1.0f));
     shader.setVec3("material.specular", glm::vec3(0.5f,0.5f,0.5f));
     shader.setFloat("material.shininess", 32.0f);
-    //ライト
-    // shader.setVec3("light.direction",glm::vec3(-0.2f, -1.0f, -0.3f)); 	    
-    // shader.setVec3("light.ambient",  glm::vec3(0.2f, 0.2f, 0.2f));
-    // shader.setVec3("light.diffuse",  glm::vec3(0.5f, 0.5f, 0.5f)); // darken diffuse light a bit
-    // shader.setVec3("light.specular", glm::vec3(1.0f, 1.0f, 1.0f)); 
-
-    // shader.setFloat("pointLights[0].constant", 1.0f);
     player.SetblockWorld(&blockWorld);
+
     //ふちだけ鏡面反射させるテクスチャを貼る
     shader.setInt("material.specular", 1);
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, specularMapTexture->GetID()); 
-     
 
+    //ステージセレクター
     stageSelector.detectStages("/Users/x23029xx/Documents/GitHub/LeanGLAD/Stages");
     stageSelector.SetCubesTexture(cubeTexture->GetID());
-    charTexture.Init();
+
+    //BGM
     audioManager.playBGM("../Sounds/Stage.wav");   // ループ再生
     audioManager.setBGMVolume(0.5f);
-    // blockWorld.LoadCubeStateFromFile("/Users/x23029xx/Documents/GitHub/LeanGLAD/coordinates_new.txt");
-}
 
-void Game::Shutdown()
-{
+    //文字テクスチャ
+    charTexture.Init();
 }
-
 
 
 void Game::Update(float dt){
@@ -231,9 +221,6 @@ void Game::UpdateTitle(float dt){
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-
-
 
     glDepthMask(GL_FALSE); // 透過描画中は深度バッファへの書き込みを止める
 
