@@ -59,6 +59,7 @@ bool BlockWorld::CheckBlockSelectedAABB(const AABB aabb)const{
         if (block.object->CheckEnter(aabb))
             return true;
     }
+    return false;
 }
 //選択したブロックを削除
 bool BlockWorld::DeleteBlockSelected(

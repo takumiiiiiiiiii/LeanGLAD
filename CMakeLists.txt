@@ -88,6 +88,8 @@ add_executable(OpenGLTest
     Mesh.cpp
     Model.cpp
     Entity/ModelObject.cpp
+    LightManager.cpp
+    PointLight.cpp
 )
 if(APPLE AND OpenAL_CONFIG)
     target_compile_definitions(OpenGLTest PRIVATE LEANGLAD_OPENAL_SOFT)
