@@ -650,9 +650,9 @@ void Game::DrawLight(){
     shader.use();
     shader.setInt("isLightSource",1);
     shader.setVec3("viewPos",camera.Position); 
-    lightCube->SetTranformPosition(lightPos);
-    lightCube->SetScale(glm::vec3(0.2f));
-    lightCube->Draw(shader);
+    // lightCube->SetTranformPosition(lightPos);
+    // lightCube->SetScale(glm::vec3(0.2f));
+    // lightCube->Draw(shader);
     shader.setInt("isLightSource",0);
 }  
 
