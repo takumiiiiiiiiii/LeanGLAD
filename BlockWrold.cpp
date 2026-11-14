@@ -200,10 +200,10 @@ bool BlockWorld::SaveToFile(const std::string& filepath,const std::string& filen
                 p.object->GetTransform().GetPosition();
             const glm::vec3 objSize =
                 p.object->GetTransform().GetScale();
-            ofs << objPos.x << ","
+            ofs << p.objectType << ","
+                << objPos.x << ","
                 << objPos.y << ","
                 << objPos.z << ","
-                << p.objectType << ","
                 << objSize.x << ","
                 << objSize.y << ","
                 << objSize.z << ","
@@ -226,43 +226,7 @@ bool BlockWorld::SaveToFile(const std::string& filepath,const std::string& filen
     return true;
 }
 
-// 1行分の "x,y,z" 文字列をパースする
-glm::vec3 BlockWorld::parseLine(const std::string& line, std::size_t lineNumber) const{
-    std::stringstream ss(line);
-    std::string token;
-    std::vector<float> values;
- 
-    while (std::getline(ss, token, ',')) {
-        try {
-            // stof は変換できる部分だけ読んで残りは無視するため、
-            // 余分な文字が混ざっていないか厳密にチェックしたい場合は size_t pos を確認する
-            std::size_t pos;
-            float v = std::stof(token, &pos);
-            if (pos != token.size()) {
-                throw std::invalid_argument("余分な文字が含まれています: \"" + token + "\"");
-            }
-            values.push_back(v);
-        }
-        catch (const std::invalid_argument&) {
-            throw std::runtime_error(
-                "数値として解釈できません (行 " + std::to_string(lineNumber) +
-                ", 値: \"" + token + "\")");
-        }
-        catch (const std::out_of_range&) {
-            throw std::runtime_error(
-                "値がfloatの範囲を超えています (行 " + std::to_string(lineNumber) +
-                ", 値: \"" + token + "\")");
-        }
-    }
- 
-    if (values.size() != expectedColumnCount) {
-        throw std::runtime_error(
-            "列数が不正です (行 " + std::to_string(lineNumber) +
-            ", 期待値: " + std::to_string(expectedColumnCount) + ", 実際: " + std::to_string(values.size()) + ")");
-    }
- 
-    return glm::vec3{ values[0], values[1], values[2] };
-}
+
 
 // 拡張フォーマット: "x,y,z,objectType,size" をパースする
 BlockWorld::ParsedBlockData BlockWorld::parseBlockLine(const std::string& line, std::size_t lineNumber) const{
@@ -276,7 +240,6 @@ BlockWorld::ParsedBlockData BlockWorld::parseBlockLine(const std::string& line, 
         token.erase(token.find_last_not_of(" \t") + 1);
         tokens.push_back(token);
     }
- 
 
     if (tokens.size() != expectedColumnCount) {
         throw std::runtime_error(
@@ -286,23 +249,22 @@ BlockWorld::ParsedBlockData BlockWorld::parseBlockLine(const std::string& line, 
     }
  
     try {
+        // objectType（文字列）
+        std::string objectType = tokens[0];
         // x, y, z をパース
         std::size_t pos;
-        float x = std::stof(tokens[0], &pos);
-        if (pos != tokens[0].size()) {
-            throw std::invalid_argument("余分な文字が含まれています");
-        }
-        float y = std::stof(tokens[1], &pos);
+        float x = std::stof(tokens[1], &pos);
         if (pos != tokens[1].size()) {
             throw std::invalid_argument("余分な文字が含まれています");
         }
-        float z = std::stof(tokens[2], &pos);
+        float y = std::stof(tokens[2], &pos);
         if (pos != tokens[2].size()) {
             throw std::invalid_argument("余分な文字が含まれています");
         }
-        
-        // objectType（文字列）
-        std::string objectType = tokens[3];
+        float z = std::stof(tokens[3], &pos);
+        if (pos != tokens[3].size()) {
+            throw std::invalid_argument("余分な文字が含まれています");
+        }
         
         // size をパース
         float sizeX = std::stof(tokens[4], &pos);
@@ -330,7 +292,7 @@ BlockWorld::ParsedBlockData BlockWorld::parseBlockLine(const std::string& line, 
             throw std::invalid_argument("isShown は true/false または 1/0 で指定してください");
         }
         
-        return ParsedBlockData{ glm::vec3{x, y, z}, objectType,glm::vec3{sizeX,sizeY,sizeZ}, isShown };
+        return ParsedBlockData{ objectType,glm::vec3{x, y, z},glm::vec3{sizeX,sizeY,sizeZ}, isShown };
     }
     catch (const std::invalid_argument& e) {
         throw std::runtime_error(
@@ -342,34 +304,7 @@ BlockWorld::ParsedBlockData BlockWorld::parseBlockLine(const std::string& line, 
     }
 }
 
-//ファイルを読み込んで座標を読み込む
-std::vector<glm::vec3> BlockWorld::readCoordinatesFromFile(const std::string& filepath)const {
-    std::ifstream ifs(filepath);
-    if (!ifs.is_open()) {
-        // errno にOS側の詳細理由(権限がない/存在しないなど)が入っている
-        throw std::runtime_error(
-            "ファイルを開けません: " + filepath + " (" + std::strerror(errno) + ")");
-    }
- 
-    std::vector<glm::vec3> points;
-    std::string line;
-    std::size_t lineNumber = 0;
- 
-    while (std::getline(ifs, line)) {
-        ++lineNumber;
-        if (line.empty()) continue; // 空行はスキップ
- 
-        // 行単位でパースエラーを catch し、1行の不正データで全体を止めない場合はここで処理
-        points.push_back(parseLine(line, lineNumber));
-    }
- 
-    if (ifs.bad()) {
-        // eof以外の理由でループを抜けた場合 (読み込み中の物理的なI/Oエラーなど)
-        throw std::runtime_error("読み込み中にエラーが発生しました: " + filepath);
-    }
- 
-    return points;
-}
+
 
 // 拡張フォーマット "x,y,z,objectType,size" をファイルから読み込む
 std::vector<BlockWorld::ParsedBlockData> BlockWorld::readBlockDataFromFile(const std::string& filepath) const {

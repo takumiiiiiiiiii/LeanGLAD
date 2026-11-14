@@ -7,6 +7,7 @@
 #include "Entity/Goal.h"
 #include "Collision/CollisionMesh.h"
 #include "Entity/Object.h"
+#include <nlohmann/json.hpp>
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -14,13 +15,22 @@ class Shader;
 class Object;
 
 // 配置済みブロック1個分の情報(位置、種類、サイズ、Objectの実体をまとめて保持)
+struct NormalBlockData{
+    int groupID;
+};
+
+using ObjectSpecificData =
+    std::variant<std::monostate,NormalBlockData>;
+
 struct PlacedBlock {
     glm::vec3 position;
     std::string objectType;
     glm::vec3 objectSize;
     std::unique_ptr<Object> object;
     bool isShown;
+    ObjectSpecificData specificData;
 };
+
 
 struct BlockTextures
 {
@@ -72,14 +82,11 @@ public:
     bool SaveToFile(const std::string& filepath,const std::string& filename) const;
     //キューブのサイズを取得
     float Getcubesize() {return cubeSize;};
-    //オブジェクトをセットする
-    glm::vec3 parseLine (const std::string& line, std::size_t lineNumber) const;
-    std::vector<glm::vec3> readCoordinatesFromFile(const std::string& filepath) const;
     
     // 拡張フォーマット: "x,y,z,objectType,size" をパースする
     struct ParsedBlockData {
-        glm::vec3 position;
         std::string objectType;
+        glm::vec3 position;
         glm::vec3 objectSize;
         bool isShown = true;
     };

@@ -17,6 +17,7 @@ if(APPLE)
     find_package(Freetype REQUIRED)
     find_package(assimp CONFIG REQUIRED
         HINTS /opt/homebrew/opt/assimp /usr/local/opt/assimp)
+    find_package(nlohmann_json CONFIG REQUIRED)
     find_package(ZLIB REQUIRED)
     get_target_property(_assimp_link_libraries assimp::assimp INTERFACE_LINK_LIBRARIES)
     set(_assimp_has_stale_zlib FALSE)
@@ -105,6 +106,7 @@ target_include_directories(OpenGLTest PRIVATE
 )
 if(APPLE)
     target_link_libraries(OpenGLTest PRIVATE
+        nlohmann_json::nlohmann_json
         glfw
         ${OpenCV_LIBS}
         OpenAL::OpenAL
