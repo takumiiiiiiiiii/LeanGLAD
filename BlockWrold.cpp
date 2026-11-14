@@ -14,7 +14,6 @@ bool BlockWorld::LoadCubeStateFromFile(const std::string& filepath)
     try {
         const std::vector<ParsedBlockData> blockDataList =
             readBlockDataFromFile(filepath);
-
         std::cout << "読み込み成功: "
                   << blockDataList.size()
                   << " 個のオブジェクト\n";
@@ -183,7 +182,7 @@ bool BlockWorld::IsOccupied(const glm::vec3& worldPos) const
 bool BlockWorld::SaveToFile(const std::string& filepath,const std::string& filename) const
 {
    std::ofstream ofs;
- 
+
     // 失敗時に例外を投げるよう設定 (failbit / badbit)
     ofs.exceptions(std::ofstream::failbit | std::ofstream::badbit);
  
@@ -192,24 +191,28 @@ bool BlockWorld::SaveToFile(const std::string& filepath,const std::string& filen
         ofs.open(filepath, std::ios::out | std::ios::trunc);
  
         ofs << std::fixed << std::setprecision(6);
- 
+        ordered_json jsonData;
+        // オブジェクト配列
+        jsonData["objects"] = json::array();
         // 拡張フォーマット: x,y,z,objectType,size
         for (const auto& p : blocks)
         {
+
             const glm::vec3 objPos =
                 p.object->GetTransform().GetPosition();
             const glm::vec3 objSize =
                 p.object->GetTransform().GetScale();
-            ofs << p.objectType << ","
-                << objPos.x << ","
-                << objPos.y << ","
-                << objPos.z << ","
-                << objSize.x << ","
-                << objSize.y << ","
-                << objSize.z << ","
-                << (p.isShown ? "true" : "false")
-                << "\n";
+            ordered_json objJson;
+            objJson["type"] = p.objectType;
+            objJson["position"] = {objPos.x, objPos.y, objPos.z};
+            objJson["size"] = {objSize.x, objSize.y, objSize.z};
+            objJson["isShown"] = p.isShown;
+            //オブジェクト固有のプロパティ
+            objJson["properties"] = json::object();
+
+            jsonData["objects"].push_back(objJson);
         }
+        ofs << jsonData.dump(4) << "\n";
         ofs.close();
         std::cout << "書き込み成功: " << filepath << " (" << blocks.size() << " 件)\n";
     }
@@ -308,33 +311,56 @@ BlockWorld::ParsedBlockData BlockWorld::parseBlockLine(const std::string& line, 
 
 // 拡張フォーマット "x,y,z,objectType,size" をファイルから読み込む
 std::vector<BlockWorld::ParsedBlockData> BlockWorld::readBlockDataFromFile(const std::string& filepath) const {
+    json data;
+    std::vector<ParsedBlockData> blockData;
     std::ifstream ifs(filepath);
     if (!ifs.is_open()) {
         throw std::runtime_error(
             "ファイルを開けません: " + filepath + " (" + std::strerror(errno) + ")");
     }
- 
-    std::vector<ParsedBlockData> blockData;
-    std::string line;
-    std::size_t lineNumber = 0;
- 
-    while (std::getline(ifs, line)) {
-        ++lineNumber;
-        if (line.empty()) continue; // 空行はスキップ
- 
-        // 行単位でパースエラーを catch し、パースに失敗した場合はワーニングを出して続行
-        try {
-            blockData.push_back(parseBlockLine(line, lineNumber));
-        }
-        catch (const std::exception& e) {
-            std::cerr << "警告: " << e.what() << "\n";
-            // パースエラーの場合もデータを追加しないで続行
-        }
+    ifs >> data;
+
+    // オブジェクトを順番に読み込む
+    for (const auto& obj : data["objects"])
+    {
+        std::string type = obj.at("type").get<std::string>();
+
+        glm::vec3 position(
+            obj["position"][0].get<float>(),
+            obj["position"][1].get<float>(),
+            obj["position"][2].get<float>()
+        );
+
+        glm::vec3 size(
+            obj["size"][0].get<float>(),
+            obj["size"][1].get<float>(),
+            obj["size"][2].get<float>()
+        );
+        bool isShown = obj.at("isShown").get<bool>();
+        blockData.push_back({ type, position, size, isShown });
+
+        // // オブジェクトの種類によって生成処理を分岐
+        // if (type == "MovingPlatform")
+        // {
+        //     auto properties = obj["properties"];
+
+        //     glm::vec3 start(
+        //         properties["start"][0],
+        //         properties["start"][1],
+        //         properties["start"][2]
+        //     );
+
+        //     glm::vec3 end(
+        //         properties["end"][0],
+        //         properties["end"][1],
+        //         properties["end"][2]
+        //     );
+
+        //     float speed = properties["speed"];
+
+        //     // MovingPlatformを生成する処理
+        // }
     }
-    if (ifs.bad()) {
-        throw std::runtime_error("読み込み中にエラーが発生しました: " + filepath);
-    }
- 
     return blockData;
 }
 
@@ -388,8 +414,8 @@ std::vector<BlockWorld::ParsedBlockData> BlockWorld::readBlockDataFromFile(const
     }
 
     blocks.push_back(PlacedBlock{
-        worldPos,
         objectType,
+        worldPos,
         objectSize,
         std::move(newObject),
         isShown

@@ -11,7 +11,7 @@ StageSelecter::StageSelecter() {
 void StageSelecter::detectStages(const std::string& folderPath) {
     maxStageIndex = -1;
     for (int i = 0; ; ++i) {
-        std::string filePath = folderPath + "/" + std::to_string(i) + ".txt";
+        std::string filePath = folderPath + "/" + std::to_string(i) + ".json";
         currentFolderPath = folderPath;
         if (fs::exists(filePath)) {
             maxStageIndex = i;
@@ -41,7 +41,7 @@ void StageSelecter::handleInput() {
     stageCubePosition = stageCubes[selectedStageIndex]->GetTransform().GetPosition();
     // Enterキーで決定
     if (Input::IsJumpPressed()) {
-        std::string filePath = "stages/" + std::to_string(selectedStageIndex) + ".txt";
+        std::string filePath = "stages/" + std::to_string(selectedStageIndex) + ".json";
     }
 }
 
@@ -87,6 +87,6 @@ std::string StageSelecter::GetSelectedStagePath(){
 }
 
 std::string StageSelecter::GetSelectedFileName(){
-    return std::to_string(GetSelectedStageIndex()) + ".txt";
+    return std::to_string(GetSelectedStageIndex()) + ".json";
 }
 

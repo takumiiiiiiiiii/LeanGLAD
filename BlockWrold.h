@@ -13,7 +13,8 @@
 #include <iostream>
 class Shader;
 class Object;
-
+using json = nlohmann::json;
+using ordered_json = nlohmann::ordered_json;
 // 配置済みブロック1個分の情報(位置、種類、サイズ、Objectの実体をまとめて保持)
 struct NormalBlockData{
     int groupID;
@@ -23,8 +24,8 @@ using ObjectSpecificData =
     std::variant<std::monostate,NormalBlockData>;
 
 struct PlacedBlock {
-    glm::vec3 position;
     std::string objectType;
+    glm::vec3 position;
     glm::vec3 objectSize;
     std::unique_ptr<Object> object;
     bool isShown;
