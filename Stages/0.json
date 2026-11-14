@@ -2293,7 +2293,14 @@
                 1.0
             ],
             "isShown": true,
-            "properties": {}
+            "properties": {
+                "specificData": {
+                    "type": "CombinationBlockData",
+                    "groupIDs": [
+                        1
+                    ]
+                }
+            }
         },
         {
             "type": "Cube",
@@ -2323,7 +2330,14 @@
                 1.0
             ],
             "isShown": true,
-            "properties": {}
+            "properties": {
+                "specificData": {
+                    "type": "CombinationBlockData",
+                    "groupIDs": [
+                        1
+                    ]
+                }
+            }
         }
     ]
 }

@@ -19,7 +19,12 @@ bool BlockWorld::LoadCubeStateFromFile(const std::string& filepath)
                   << " 個のオブジェクト\n";
 
         for (const auto& blockData : blockDataList) {
-            SetObj(blockData.position,blockData.objectType,blockData.objectSize,blockData.isShown);
+            PlacedBlock* block = SetObj(
+                blockData.position,
+                blockData.objectType,
+                blockData.objectSize,
+                blockData.isShown);
+            block->specificData = blockData.specificData;
         }
         return true;
     }
@@ -207,9 +212,20 @@ bool BlockWorld::SaveToFile(const std::string& filepath,const std::string& filen
             objJson["position"] = {objPos.x, objPos.y, objPos.z};
             objJson["size"] = {objSize.x, objSize.y, objSize.z};
             objJson["isShown"] = p.isShown;
-            //オブジェクト固有のプロパティ
-            objJson["properties"] = json::object();
-
+            objJson["properties"] = ordered_json::object();
+            if (const auto* normalData =
+                    std::get_if<NormalBlockData>(&p.specificData)) {
+                objJson["properties"]["specificData"] = {
+                    {"type", "NormalBlockData"},
+                    {"groupID", normalData->groupID}
+                };
+            } else if (const auto* combinationData =
+                           std::get_if<CombinationBlockData>(&p.specificData)) {
+                objJson["properties"]["specificData"] = {
+                    {"type", "CombinationBlockData"},
+                    {"groupIDs", combinationData->groupIDs}
+                };
+            }
             jsonData["objects"].push_back(objJson);
         }
         ofs << jsonData.dump(4) << "\n";
@@ -338,6 +354,35 @@ std::vector<BlockWorld::ParsedBlockData> BlockWorld::readBlockDataFromFile(const
         );
         bool isShown = obj.at("isShown").get<bool>();
         blockData.push_back({ type, position, size, isShown });
+
+        if (obj.contains("properties") &&
+            obj["properties"].is_object() &&
+            obj["properties"].contains("specificData")) {
+            const auto& specificDataJson = obj["properties"]["specificData"];
+            const std::string specificDataType =
+                specificDataJson.at("type").get<std::string>();
+
+            if (specificDataType == "NormalBlockData") {
+                blockData.back().specificData = NormalBlockData{
+                    specificDataJson.at("groupID").get<int>()
+                };
+            } else if (specificDataType == "CombinationBlockData") {
+                blockData.back().specificData = CombinationBlockData{
+                    specificDataJson.at("groupIDs").get<std::vector<int>>()
+                };
+            } else {
+                throw std::runtime_error(
+                    "未対応のspecificData型です: " + specificDataType);
+            }
+        } else if (type == "CombinationBlock" && obj.contains("groupIDs")) {
+            blockData.back().specificData = CombinationBlockData{
+                obj.at("groupIDs").get<std::vector<int>>()
+            };
+        }
+
+        if (type == "CombinationBlock") {
+            std::cerr << "警告: CombinationBlock は現在未対応です。無視されます。\n";
+        }
 
         // // オブジェクトの種類によって生成処理を分岐
         // if (type == "MovingPlatform")

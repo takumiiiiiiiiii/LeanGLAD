@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <memory>
+#include <variant>
 #include <glm/glm.hpp>
 #include "Shapes/Cube.h"
 #include "Shapes/Plane.h"
@@ -19,9 +20,12 @@ using ordered_json = nlohmann::ordered_json;
 struct NormalBlockData{
     int groupID;
 };
+struct CombinationBlockData{
+    std::vector<int> groupIDs;
+};
 
 using ObjectSpecificData =
-    std::variant<std::monostate,NormalBlockData>;
+    std::variant<std::monostate,NormalBlockData,CombinationBlockData>;
 
 struct PlacedBlock {
     std::string objectType;
@@ -90,6 +94,7 @@ public:
         glm::vec3 position;
         glm::vec3 objectSize;
         bool isShown = true;
+        ObjectSpecificData specificData;
     };
     ParsedBlockData parseBlockLine(const std::string& line, std::size_t lineNumber) const;
     std::vector<ParsedBlockData> readBlockDataFromFile(const std::string& filepath) const;

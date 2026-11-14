@@ -15,7 +15,6 @@
 static const char* objectTypes[] = { "Cube", "Plane", "Wall","Goal" }; // 実際の種類名に置き換え
 static const char* editorStates[] = { "Place", "Remove", "Select" };
 
-
 struct RayCrossInformation{
     bool ishit;
     glm::vec3 hitPos;
