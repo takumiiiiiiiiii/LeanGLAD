@@ -10,6 +10,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(IMGUI_DIR ${CMAKE_SOURCE_DIR}/external/imgui)
+set(SHAPES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Shapes")
 
 if(APPLE)
     find_package(glfw3 REQUIRED)
@@ -54,8 +55,8 @@ add_executable(OpenGLTest
     external/glad/src/glad.c
     stb_image.h
     Objects.cpp
-    Shapes/Plane.cpp
-    Shapes/Cube.cpp
+    "${SHAPES_DIR}/Plane.cpp"
+    "${SHAPES_DIR}/Cube.cpp"
     Entity/Transform.cpp
     Entity/Object.cpp
     Entity/Player.cpp
@@ -83,7 +84,7 @@ add_executable(OpenGLTest
     VideoTexture.cpp
     IrisTransition.cpp
     Sequencer.cpp
-    Shapes/Sprite2D.cpp
+    "${SHAPES_DIR}/Sprite2D.cpp"
     CharTexture.cpp
     AudioManager.cpp
     Mesh.cpp
@@ -92,8 +93,8 @@ add_executable(OpenGLTest
     LightManager.cpp
     PointLight.cpp
     PlayerBlockSelect.cpp
-    Shapes/DefaultCubeBehavior.cpp
-    Shapes/CubeBehavior.h
+    "${SHAPES_DIR}/DefaultCubeBehavior.cpp"
+    "${SHAPES_DIR}/CubeBehavior.h"
     
 )
 if(APPLE AND OpenAL_CONFIG)
@@ -102,6 +103,7 @@ endif()
 target_include_directories(OpenGLTest PRIVATE
     external/glfw/glfw-3.4/include
     external/glad/include
+    ${SHAPES_DIR}
     ${IMGUI_DIR}
     ${IMGUI_DIR}/backends
     ${OpenCV_INCLUDE_DIRS}

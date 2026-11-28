@@ -1,6 +1,6 @@
 #include "BlockWrold.h"
-#include "Shapes/Cube.h"
-#include "Shapes/Plane.h"
+#include "Cube.h"
+#include "Plane.h"
 
 
 BlockWorld::BlockWorld(CollisionMesh& collisionMesh, float cubeSize)

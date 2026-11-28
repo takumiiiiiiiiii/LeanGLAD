@@ -18,7 +18,7 @@ public:
     Cube& operator=(const Cube&) = delete;
     void SetTexture(GLuint textureID);
     // 更新
-    void Update(float deltaTime);
+    void Update(float deltaTime) override;
     void CubeInit(float input_size = 1.0f);
     void Draw(Shader& shader) override;
     // Behavior設定
