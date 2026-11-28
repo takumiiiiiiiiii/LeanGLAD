@@ -92,6 +92,9 @@ add_executable(OpenGLTest
     LightManager.cpp
     PointLight.cpp
     PlayerBlockSelect.cpp
+    Shapes/DefaultCubeBehavior.cpp
+    Shapes/CubeBehavior.h
+    
 )
 if(APPLE AND OpenAL_CONFIG)
     target_compile_definitions(OpenGLTest PRIVATE LEANGLAD_OPENAL_SOFT)

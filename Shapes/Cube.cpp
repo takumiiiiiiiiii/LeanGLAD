@@ -1,6 +1,6 @@
 #include "Cube.h"
 #include "../Shader.h"
-
+#include "../Shapes/DefaultCubeBehavior.h"
 // 静的メンバ初期化
 uint32_t Cube::nextCubeId = 1;
 
@@ -8,13 +8,24 @@ Cube::Cube(float input_size, GLuint textureID)
         : cubeId(nextCubeId++),
             textureID(textureID)
 {
-   CubeInit(input_size);
+    CubeInit(input_size);
+    // デフォルトのBehaviorを設定
+    SetBehavior(
+        std::make_unique<DefaultCubeBehavior>()
+    );
 }
 
 Cube::~Cube()
 {
     glDeleteVertexArrays(1, &VAO);
     glDeleteBuffers(1, &VBO);
+}
+
+// Behaviorの更新
+void Cube::Update(float deltaTime)
+{
+    if (behavior)
+        behavior->Update(*this, deltaTime);
 }
 
 void Cube::Draw(Shader& shader)
@@ -134,6 +145,15 @@ void Cube::SetScale(glm::vec3 scale) {
 }
 glm::vec3 Cube::GetScale(){
     return transform.GetScale();
+}
+
+void Cube::SetBehavior(std::unique_ptr<CubeBehavior> newBehavior)
+{
+    behavior = std::move(newBehavior);
+    if (behavior)
+    {
+        behavior->OnAttach(*this);
+    }
 }
 
 void Cube::RegisterCollision(CollisionMesh& collision) const
