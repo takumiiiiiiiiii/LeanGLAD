@@ -138,8 +138,6 @@ int main()
         glfwSwapBuffers(window);
     }
 
-    game.Shutdown();
-
     // optional: de-allocate all resources once they've outlived their purpose:
     // ------------------------------------------------------------------------
     // glDeleteVertexArrays(1, &VAO[0]);

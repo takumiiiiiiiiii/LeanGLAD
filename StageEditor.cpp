@@ -28,11 +28,51 @@ void StageEditor::UpdateEditor(float dt) {
                 selectBlock->object->GetTransform().SetPosition(selectObjPos);
                 selectBlock->object->GetTransform().SetScale(selectObjsize);
             }
+            auto& specificData = selectBlock->specificData;
 
+            if (std::holds_alternative<std::monostate>(specificData)) {
+                if (ImGui::Button("Add Normal data")) {
+                    specificData = NormalBlockData{0};
+                }
+                ImGui::SameLine();
+                if (ImGui::Button("Add Combination data")) {
+                    specificData = CombinationBlockData{};
+                }
+            }
+
+            if (auto* data = std::get_if<NormalBlockData>(&specificData)) {
+                ImGui::InputInt("Group ID", &data->groupID);
+                if (ImGui::Button("Remove specific data")) {
+                    specificData = std::monostate{};
+                }
+            } else if (auto* data = std::get_if<CombinationBlockData>(&specificData)) {
+                for (std::size_t i = 0; i < data->groupIDs.size();) {
+                    ImGui::PushID(static_cast<int>(i));
+                    ImGui::InputInt("Group ID", &data->groupIDs[i]);
+                    ImGui::SameLine();
+
+                    if (ImGui::Button("Delete")) {
+                        data->groupIDs.erase(data->groupIDs.begin() + i);
+                        ImGui::PopID();
+                        continue;
+                    }
+
+                    ImGui::PopID();
+                    ++i;
+                }
+
+                if (ImGui::Button("Add Group ID")) {
+                    data->groupIDs.push_back(0);
+                }
+                if (ImGui::Button("Remove specific data")) {
+                    specificData = std::monostate{};
+                }
+            }
         } else {
             ImGui::Text("No block selected");
         }
     }
+    
     ImGui::InputFloat3("Value", &value.x);
     ImGui::Text("Selected: %s", objectTypes[currentTypeIndex]);
     ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);

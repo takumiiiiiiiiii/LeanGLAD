@@ -1,0 +1,3589 @@
+{
+    "objects": [
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Plane",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "size": [
+                8.0,
+                8.0,
+                8.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                0.5,
+                -3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                1.5,
+                -3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                1.5,
+                -2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                1.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                1.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                1.5,
+                -1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                1.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                1.5,
+                2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                3.5,
+                1.5,
+                3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -3.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -3.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -13.5,
+                -0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -13.5,
+                -0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -4.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -4.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -14.5,
+                -0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -14.5,
+                -0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -15.5,
+                -0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -15.5,
+                -0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -14.5,
+                2.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -14.5,
+                2.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -15.5,
+                2.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -15.5,
+                2.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -14.5,
+                3.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -15.5,
+                3.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -14.5,
+                3.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -15.5,
+                3.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -14.5,
+                7.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -15.5,
+                7.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -14.5,
+                7.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -15.5,
+                7.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -16.5,
+                7.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -16.5,
+                7.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -17.5,
+                7.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -17.5,
+                7.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -18.5,
+                7.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -18.5,
+                7.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -19.5,
+                7.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -19.5,
+                7.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -18.5,
+                7.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -19.5,
+                7.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -18.5,
+                7.5,
+                2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -19.5,
+                7.5,
+                2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -18.5,
+                7.5,
+                3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -19.5,
+                7.5,
+                3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -11.5,
+                -0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -11.5,
+                -0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -11.5,
+                -4.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -11.5,
+                -3.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -11.5,
+                -4.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -11.5,
+                -3.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -11.5,
+                -2.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -11.5,
+                -2.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -11.5,
+                -1.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -11.5,
+                -1.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -12.5,
+                -0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -12.5,
+                -0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -11.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -11.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -17.5,
+                7.5,
+                3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -17.5,
+                7.5,
+                2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -20.5,
+                8.5,
+                3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -21.5,
+                8.5,
+                3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -22.5,
+                8.5,
+                3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -23.5,
+                8.5,
+                3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -24.5,
+                8.5,
+                3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -25.5,
+                8.5,
+                3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -26.5,
+                8.5,
+                3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Goal",
+            "position": [
+                -24.5,
+                3.5,
+                3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -19.5,
+                8.5,
+                2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -19.5,
+                8.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -19.5,
+                8.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -19.5,
+                8.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -19.5,
+                9.5,
+                2.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -19.5,
+                9.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -19.5,
+                9.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -19.5,
+                9.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -19.5,
+                8.5,
+                3.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -17.5,
+                7.5,
+                1.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -14.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -14.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -15.5,
+                0.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -15.5,
+                0.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -14.5,
+                1.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -15.5,
+                1.5,
+                0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -15.5,
+                1.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Cube",
+            "position": [
+                -14.5,
+                1.5,
+                -0.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        }
+    ]
+}

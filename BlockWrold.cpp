@@ -9,7 +9,31 @@ BlockWorld::BlockWorld(CollisionMesh& collisionMesh, float cubeSize)
     
 }
 
+bool BlockWorld::LoadCubeStateFromFile(const std::string& filepath)
+{
+    try {
+        const std::vector<ParsedBlockData> blockDataList =
+            readBlockDataFromFile(filepath);
+        std::cout << "読み込み成功: "
+                  << blockDataList.size()
+                  << " 個のオブジェクト\n";
 
+        for (const auto& blockData : blockDataList) {
+            PlacedBlock* block = SetObj(
+                blockData.position,
+                blockData.objectType,
+                blockData.objectSize,
+                blockData.isShown);
+            block->specificData = blockData.specificData;
+        }
+        return true;
+    }
+    catch (const std::exception& e) {
+        std::cerr << "ファイル読み込みエラー: "
+                  << e.what() << "\n";
+        return false;
+    }
+}
 
 void BlockWorld::SetBlockTextures(const BlockTextures& inputTextures){
     textures = inputTextures;
@@ -59,6 +83,7 @@ bool BlockWorld::CheckBlockSelectedAABB(const AABB aabb)const{
         if (block.object->CheckEnter(aabb))
             return true;
     }
+    return false;
 }
 //選択したブロックを削除
 bool BlockWorld::DeleteBlockSelected(
@@ -162,7 +187,7 @@ bool BlockWorld::IsOccupied(const glm::vec3& worldPos) const
 bool BlockWorld::SaveToFile(const std::string& filepath,const std::string& filename) const
 {
    std::ofstream ofs;
- 
+
     // 失敗時に例外を投げるよう設定 (failbit / badbit)
     ofs.exceptions(std::ofstream::failbit | std::ofstream::badbit);
  
@@ -171,24 +196,39 @@ bool BlockWorld::SaveToFile(const std::string& filepath,const std::string& filen
         ofs.open(filepath, std::ios::out | std::ios::trunc);
  
         ofs << std::fixed << std::setprecision(6);
- 
+        ordered_json jsonData;
+        // オブジェクト配列
+        jsonData["objects"] = json::array();
         // 拡張フォーマット: x,y,z,objectType,size
         for (const auto& p : blocks)
         {
+
             const glm::vec3 objPos =
                 p.object->GetTransform().GetPosition();
             const glm::vec3 objSize =
                 p.object->GetTransform().GetScale();
-            ofs << objPos.x << ","
-                << objPos.y << ","
-                << objPos.z << ","
-                << p.objectType << ","
-                << objSize.x << ","
-                << objSize.y << ","
-                << objSize.z << ","
-                << (p.isShown ? "true" : "false")
-                << "\n";
+            ordered_json objJson;
+            objJson["type"] = p.objectType;
+            objJson["position"] = {objPos.x, objPos.y, objPos.z};
+            objJson["size"] = {objSize.x, objSize.y, objSize.z};
+            objJson["isShown"] = p.isShown;
+            objJson["properties"] = ordered_json::object();
+            if (const auto* normalData =
+                    std::get_if<NormalBlockData>(&p.specificData)) {
+                objJson["properties"]["specificData"] = {
+                    {"type", "NormalBlockData"},
+                    {"groupID", normalData->groupID}
+                };
+            } else if (const auto* combinationData =
+                           std::get_if<CombinationBlockData>(&p.specificData)) {
+                objJson["properties"]["specificData"] = {
+                    {"type", "CombinationBlockData"},
+                    {"groupIDs", combinationData->groupIDs}
+                };
+            }
+            jsonData["objects"].push_back(objJson);
         }
+        ofs << jsonData.dump(4) << "\n";
         ofs.close();
         std::cout << "書き込み成功: " << filepath << " (" << blocks.size() << " 件)\n";
     }
@@ -205,43 +245,7 @@ bool BlockWorld::SaveToFile(const std::string& filepath,const std::string& filen
     return true;
 }
 
-// 1行分の "x,y,z" 文字列をパースする
-glm::vec3 BlockWorld::parseLine(const std::string& line, std::size_t lineNumber) const{
-    std::stringstream ss(line);
-    std::string token;
-    std::vector<float> values;
- 
-    while (std::getline(ss, token, ',')) {
-        try {
-            // stof は変換できる部分だけ読んで残りは無視するため、
-            // 余分な文字が混ざっていないか厳密にチェックしたい場合は size_t pos を確認する
-            std::size_t pos;
-            float v = std::stof(token, &pos);
-            if (pos != token.size()) {
-                throw std::invalid_argument("余分な文字が含まれています: \"" + token + "\"");
-            }
-            values.push_back(v);
-        }
-        catch (const std::invalid_argument&) {
-            throw std::runtime_error(
-                "数値として解釈できません (行 " + std::to_string(lineNumber) +
-                ", 値: \"" + token + "\")");
-        }
-        catch (const std::out_of_range&) {
-            throw std::runtime_error(
-                "値がfloatの範囲を超えています (行 " + std::to_string(lineNumber) +
-                ", 値: \"" + token + "\")");
-        }
-    }
- 
-    if (values.size() != expectedColumnCount) {
-        throw std::runtime_error(
-            "列数が不正です (行 " + std::to_string(lineNumber) +
-            ", 期待値: " + std::to_string(expectedColumnCount) + ", 実際: " + std::to_string(values.size()) + ")");
-    }
- 
-    return glm::vec3{ values[0], values[1], values[2] };
-}
+
 
 // 拡張フォーマット: "x,y,z,objectType,size" をパースする
 BlockWorld::ParsedBlockData BlockWorld::parseBlockLine(const std::string& line, std::size_t lineNumber) const{
@@ -255,7 +259,6 @@ BlockWorld::ParsedBlockData BlockWorld::parseBlockLine(const std::string& line, 
         token.erase(token.find_last_not_of(" \t") + 1);
         tokens.push_back(token);
     }
- 
 
     if (tokens.size() != expectedColumnCount) {
         throw std::runtime_error(
@@ -265,23 +268,22 @@ BlockWorld::ParsedBlockData BlockWorld::parseBlockLine(const std::string& line, 
     }
  
     try {
+        // objectType（文字列）
+        std::string objectType = tokens[0];
         // x, y, z をパース
         std::size_t pos;
-        float x = std::stof(tokens[0], &pos);
-        if (pos != tokens[0].size()) {
-            throw std::invalid_argument("余分な文字が含まれています");
-        }
-        float y = std::stof(tokens[1], &pos);
+        float x = std::stof(tokens[1], &pos);
         if (pos != tokens[1].size()) {
             throw std::invalid_argument("余分な文字が含まれています");
         }
-        float z = std::stof(tokens[2], &pos);
+        float y = std::stof(tokens[2], &pos);
         if (pos != tokens[2].size()) {
             throw std::invalid_argument("余分な文字が含まれています");
         }
-        
-        // objectType（文字列）
-        std::string objectType = tokens[3];
+        float z = std::stof(tokens[3], &pos);
+        if (pos != tokens[3].size()) {
+            throw std::invalid_argument("余分な文字が含まれています");
+        }
         
         // size をパース
         float sizeX = std::stof(tokens[4], &pos);
@@ -309,7 +311,7 @@ BlockWorld::ParsedBlockData BlockWorld::parseBlockLine(const std::string& line, 
             throw std::invalid_argument("isShown は true/false または 1/0 で指定してください");
         }
         
-        return ParsedBlockData{ glm::vec3{x, y, z}, objectType,glm::vec3{sizeX,sizeY,sizeZ}, isShown };
+        return ParsedBlockData{ objectType,glm::vec3{x, y, z},glm::vec3{sizeX,sizeY,sizeZ}, isShown };
     }
     catch (const std::invalid_argument& e) {
         throw std::runtime_error(
@@ -321,89 +323,93 @@ BlockWorld::ParsedBlockData BlockWorld::parseBlockLine(const std::string& line, 
     }
 }
 
-//ファイルを読み込んで座標を読み込む
-std::vector<glm::vec3> BlockWorld::readCoordinatesFromFile(const std::string& filepath)const {
-    std::ifstream ifs(filepath);
-    if (!ifs.is_open()) {
-        // errno にOS側の詳細理由(権限がない/存在しないなど)が入っている
-        throw std::runtime_error(
-            "ファイルを開けません: " + filepath + " (" + std::strerror(errno) + ")");
-    }
- 
-    std::vector<glm::vec3> points;
-    std::string line;
-    std::size_t lineNumber = 0;
- 
-    while (std::getline(ifs, line)) {
-        ++lineNumber;
-        if (line.empty()) continue; // 空行はスキップ
- 
-        // 行単位でパースエラーを catch し、1行の不正データで全体を止めない場合はここで処理
-        points.push_back(parseLine(line, lineNumber));
-    }
- 
-    if (ifs.bad()) {
-        // eof以外の理由でループを抜けた場合 (読み込み中の物理的なI/Oエラーなど)
-        throw std::runtime_error("読み込み中にエラーが発生しました: " + filepath);
-    }
- 
-    return points;
-}
+
 
 // 拡張フォーマット "x,y,z,objectType,size" をファイルから読み込む
 std::vector<BlockWorld::ParsedBlockData> BlockWorld::readBlockDataFromFile(const std::string& filepath) const {
+    json data;
+    std::vector<ParsedBlockData> blockData;
     std::ifstream ifs(filepath);
     if (!ifs.is_open()) {
         throw std::runtime_error(
             "ファイルを開けません: " + filepath + " (" + std::strerror(errno) + ")");
     }
- 
-    std::vector<ParsedBlockData> blockData;
-    std::string line;
-    std::size_t lineNumber = 0;
- 
-    while (std::getline(ifs, line)) {
-        ++lineNumber;
-        if (line.empty()) continue; // 空行はスキップ
- 
-        // 行単位でパースエラーを catch し、パースに失敗した場合はワーニングを出して続行
-        try {
-            blockData.push_back(parseBlockLine(line, lineNumber));
+    ifs >> data;
+
+    // オブジェクトを順番に読み込む
+    for (const auto& obj : data["objects"])
+    {
+        std::string type = obj.at("type").get<std::string>();
+
+        glm::vec3 position(
+            obj["position"][0].get<float>(),
+            obj["position"][1].get<float>(),
+            obj["position"][2].get<float>()
+        );
+
+        glm::vec3 size(
+            obj["size"][0].get<float>(),
+            obj["size"][1].get<float>(),
+            obj["size"][2].get<float>()
+        );
+        bool isShown = obj.at("isShown").get<bool>();
+        blockData.push_back({ type, position, size, isShown });
+
+        if (obj.contains("properties") &&
+            obj["properties"].is_object() &&
+            obj["properties"].contains("specificData")) {
+            const auto& specificDataJson = obj["properties"]["specificData"];
+            const std::string specificDataType =
+                specificDataJson.at("type").get<std::string>();
+
+            if (specificDataType == "NormalBlockData") {
+                blockData.back().specificData = NormalBlockData{
+                    specificDataJson.at("groupID").get<int>()
+                };
+            } else if (specificDataType == "CombinationBlockData") {
+                blockData.back().specificData = CombinationBlockData{
+                    specificDataJson.at("groupIDs").get<std::vector<int>>()
+                };
+            } else {
+                throw std::runtime_error(
+                    "未対応のspecificData型です: " + specificDataType);
+            }
+        } else if (type == "CombinationBlock" && obj.contains("groupIDs")) {
+            blockData.back().specificData = CombinationBlockData{
+                obj.at("groupIDs").get<std::vector<int>>()
+            };
         }
-        catch (const std::exception& e) {
-            std::cerr << "警告: " << e.what() << "\n";
-            // パースエラーの場合もデータを追加しないで続行
+
+        if (type == "CombinationBlock") {
+            std::cerr << "警告: CombinationBlock は現在未対応です。無視されます。\n";
         }
+
+        // // オブジェクトの種類によって生成処理を分岐
+        // if (type == "MovingPlatform")
+        // {
+        //     auto properties = obj["properties"];
+
+        //     glm::vec3 start(
+        //         properties["start"][0],
+        //         properties["start"][1],
+        //         properties["start"][2]
+        //     );
+
+        //     glm::vec3 end(
+        //         properties["end"][0],
+        //         properties["end"][1],
+        //         properties["end"][2]
+        //     );
+
+        //     float speed = properties["speed"];
+
+        //     // MovingPlatformを生成する処理
+        // }
     }
- 
-    if (ifs.bad()) {
-        throw std::runtime_error("読み込み中にエラーが発生しました: " + filepath);
-    }
- 
     return blockData;
 }
 
-bool BlockWorld::LoadCubeStateFromFile(const std::string& filepath)
-{
-    try {
-        const std::vector<ParsedBlockData> blockDataList =
-            readBlockDataFromFile(filepath);
 
-        std::cout << "読み込み成功: "
-                  << blockDataList.size()
-                  << " 個のオブジェクト\n";
-
-        for (const auto& blockData : blockDataList) {
-            SetObj(blockData.position,blockData.objectType,blockData.objectSize,blockData.isShown);
-        }
-        return true;
-    }
-    catch (const std::exception& e) {
-        std::cerr << "ファイル読み込みエラー: "
-                  << e.what() << "\n";
-        return false;
-    }
-}
 
 
  PlacedBlock*  BlockWorld::SetObj(
@@ -453,8 +459,8 @@ bool BlockWorld::LoadCubeStateFromFile(const std::string& filepath)
     }
 
     blocks.push_back(PlacedBlock{
-        worldPos,
         objectType,
+        worldPos,
         objectSize,
         std::move(newObject),
         isShown

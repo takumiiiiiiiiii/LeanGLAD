@@ -13,7 +13,12 @@ namespace
     float lastY = 300.0f;
     bool firstMouse = true;
 }
-
+glm::vec3 pointLightPositions[] = {
+	glm::vec3( 0.7f,  0.2f,  2.0f),
+	glm::vec3( 2.3f, -3.3f, -4.0f),
+	glm::vec3(-4.0f,  2.0f, -12.0f),
+	glm::vec3( 0.0f,  0.0f, -3.0f)
+};  
 void mouse_callback(GLFWwindow* window, double xpos, double ypos)
 {
     
@@ -75,30 +80,27 @@ Game::Game()
 
 void Game::Initialize()
 {
+    //フラグ初期化
     isPose = false;
+    isGoal = false;
+    isGoalPrev = false;
+    //seの読み込み
     audioManager.loadSE("Jump","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/jump.wav");
     audioManager.loadSE("Select","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/select.wav");
     audioManager.loadSE("Big","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/big.wav");
     audioManager.loadSE("Small","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/small.wav");
     audioManager.loadSE("Clear","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/stageClear.wav");
     videoTexture.load("../PlayVideo.mov");
-   
-    videoTexture.setFlipVertical(true);   // 上下反転(映像が逆さまに映る場合)
+    //ビデオの読み込み
+    videoTexture.setFlipVertical(true);   // 上下反転(
     videoTexture.setLooping(true); // 終端でループ再生
-    isGoal = false;
-    isGoalPrev = false;
+
     // ★ アルファブレンディングを有効化
     glEnable(GL_BLEND);
     // 重なり合った際の色の計算方法を指定 (前景色のAlpha値で合成)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    player.SetPosition(glm::vec3{0.0,0.01f,0.0});
-
-
-
-    // //シェーダーの作成
-    // shader = Shader("../Shaders/VertexShader.SHADER", "../Shaders/FragmentShader.SHADER");
-    // ★ OpenGL初期化完了後にテクスチャを読み込む
+    //テクスチャ読み込み(OpenGL初期化完了後に)
     cubeTexture = std::make_unique<Texture>("../Textures/NormalBox.png");
     wallTexture = std::make_unique<Texture>("../Textures/wall.png");
     logoTexture = std::make_unique<Texture>("../Textures/title.png");
@@ -111,7 +113,8 @@ void Game::Initialize()
     poseTextTexture = std::make_unique<Texture>("../Textures/PoseMenew.png");
     whiteTexture = std::make_unique<Texture>("../Textures/white.png");
     blackTexture = std::make_unique<Texture>("../Textures/black.png");
-
+    specularMapTexture = std::make_unique<Texture>("../Textures/container2_specular.png");
+    lightCube = std::make_unique<Cube>(1.0f);
     blockTextures = BlockTextures{
         cubeTexture->GetID(),
         wallTexture->GetID(),
@@ -120,27 +123,38 @@ void Game::Initialize()
         cubeTexture->GetID()
     };
     blockWorld.SetBlockTextures(blockTextures);
+
+    //プレイヤー初期設定
+    player.SetPosition(glm::vec3{0.0,0.01f,0.0});
     player.SetTexture(cubeTexture->GetID());
+
+    //シェーダ使用
     shader2D.use();
     shader2D.setInt("texture1", 0);
     shader.use();
-    shader.setInt("texture1",0);
-    shader.setInt("texture2",1);
+    //マテリアル設定
+    shader.setVec3("material.ambient", glm::vec3(1.0f,1.0f,1.0f));
+    shader.setVec3("material.diffuse", glm::vec3(1.0f,1.0f,1.0f));
+    shader.setVec3("material.specular", glm::vec3(0.5f,0.5f,0.5f));
+    shader.setFloat("material.shininess", 32.0f);
     player.SetblockWorld(&blockWorld);
 
+    //ふちだけ鏡面反射させるテクスチャを貼る
+    shader.setInt("material.specular", 1);
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, specularMapTexture->GetID()); 
 
+    //ステージセレクター
     stageSelector.detectStages("/Users/x23029xx/Documents/GitHub/LeanGLAD/Stages");
     stageSelector.SetCubesTexture(cubeTexture->GetID());
-    charTexture.Init();
+
+    //BGM
     audioManager.playBGM("../Sounds/Stage.wav");   // ループ再生
     audioManager.setBGMVolume(0.5f);
-    // blockWorld.LoadCubeStateFromFile("/Users/x23029xx/Documents/GitHub/LeanGLAD/coordinates_new.txt");
-}
 
-void Game::Shutdown()
-{
+    //文字テクスチャ
+    charTexture.Init();
 }
-
 
 
 void Game::Update(float dt){
@@ -192,9 +206,7 @@ void Game::Update(float dt){
 
 
 void Game::UpdateTitle(float dt){
-    //  audioManager.playSE("Jump");    
-    
-
+    //タイトル画面から移動
     if(Input::IsJumpJustPressed()){
         stageSelector.SetSelectedStageIndex(0);
         state = GameState::Playing;
@@ -207,10 +219,7 @@ void Game::UpdateTitle(float dt){
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-
-
-
+    
     glDepthMask(GL_FALSE); // 透過描画中は深度バッファへの書き込みを止める
 
     //動画を描画
@@ -258,6 +267,7 @@ void Game::UpdateStageSelect(float dt){
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     shader.use();
+    shader.setVec3("lightPos",lightPos);
     stageSelector.handleInput();
     stageSelector.Draw(shader);
     camera.Follow(stageSelector.GetStageCubePosition(),dt);
@@ -271,6 +281,7 @@ void Game::UpdateStageSelect(float dt){
     view = camera.GetViewMatrix();
     shader.setMat4("projection", projection);
     shader.setMat4("view",view);
+    DrawLight();
 
     //ステージセレクトテキスト
     shader2D.use();
@@ -329,6 +340,7 @@ void Game::UpdatePlaying(float dt){
     }
 
     shader.use();
+    shader.setVec3("lightPos",lightPos);
     //カメラの移動
     //テクスチャをミックスする度合いを変更
     // trans = glm::rotate(trans, (float)glfwGetTime(), glm::vec3(0.0f, 0.0f, 1.0f));
@@ -363,6 +375,7 @@ void Game::UpdatePlaying(float dt){
         view = camera.GetViewMatrix();
         shader.setMat4("projection", projection);
         shader.setMat4("view",view);
+        DrawLight();
         if(goalAnimationStep == 2){
             shader2D.use();
             Sprite2D goalMessage(goalTextTexture->GetID(),goalTextTexture->GetWidth(),goalTextTexture->GetHeight());
@@ -426,9 +439,6 @@ void Game::UpdatePlaying(float dt){
         right = glm::sign(right);
 
         glm::vec3 cameraUp = camera.Up;
-        glm::vec3 Up = {0.0,1.0,0.0};
-        glm::vec3 Down = {0.0,-1.0,0.0};
-        glm::vec3 verticalAABBSize = {1.0,0.0,1.0};
 
         glm::vec3 movement(0.0f);
         //選択しているブロック座標
@@ -438,12 +448,12 @@ void Game::UpdatePlaying(float dt){
         float blockMinSizeHalf = 0.5f;
         float aabbPadding = 0.95;
         //
-        glm::vec3 selectBlockPosUp = selectBlockPos + (selectBlockSizeHalf  + blockMinSizeHalf) *Up;
-        glm::vec3 selectBlockPosDown = selectBlockPos + (selectBlockSizeHalf  + blockMinSizeHalf) *Down;
+        glm::vec3 selectBlockPosUp = selectBlockPos + (selectBlockSizeHalf  + blockMinSizeHalf) * Vector3Constants::Up;
+        glm::vec3 selectBlockPosDown = selectBlockPos + (selectBlockSizeHalf  + blockMinSizeHalf) * Vector3Constants::Down;
         AABB UpBlockAABB,DownBlockAABB;
         //選択ブロックのaabb
-        UpBlockAABB.Set(selectBlockPosUp,selectBlockSize*verticalAABBSize*aabbPadding);
-        DownBlockAABB.Set(selectBlockPosDown,selectBlockSize*verticalAABBSize*aabbPadding);
+        UpBlockAABB.Set(selectBlockPosUp,selectBlockSize * Vector3Constants::HorizontalAABBSize * aabbPadding);
+        DownBlockAABB.Set(selectBlockPosDown,selectBlockSize * Vector3Constants::HorizontalAABBSize * aabbPadding);
 
         bool isUpBlock = blockWorld.CheckBlockSelectedAABB(UpBlockAABB);
         bool isDownBlock = blockWorld.CheckBlockSelectedAABB(DownBlockAABB);
@@ -455,7 +465,7 @@ void Game::UpdatePlaying(float dt){
 
         //ブロックの上か下にブロックがある場合は上下移動を優先する
         if(isUpBlock||isDownBlock){
-            movement += Up*Input::GetJustMoveInput().y;
+            movement += Vector3Constants::Up * Input::GetJustMoveInput().y;
             if(!isUpBlock&&movement.y>0){//上にブロックがない場合は奥に
                 movement.y = 0;
                 movement += front*Input::GetJustMoveInput().y;
@@ -539,6 +549,7 @@ void Game::UpdatePlaying(float dt){
     view = camera.GetViewMatrix();
     shader.setMat4("projection", projection);
     shader.setMat4("view",view);
+    DrawLight();
 
     irisTransition.Update(dt);
     irisTransition.Draw(framebufferWidth,framebufferHeight);
@@ -562,6 +573,7 @@ void Game::UpdateEditor(float dt){
         state = GameState::Playing;
     }
     shader.use();
+    shader.setVec3("lightPos",lightPos);
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     // 設定した色でカラーバッファ（画面）を実際に塗りつぶしてクリア
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -583,7 +595,66 @@ void Game::UpdateEditor(float dt){
     view = camera.GetViewMatrix();
     shader.setMat4("projection", projection);
     shader.setMat4("view",view);
+    DrawLight();
 }
+
+void Game::DrawLight(){
+    // directional light
+        shader.setVec3("dirLight.direction", glm::vec3(-0.2f, -1.0f, -0.3f));
+        shader.setVec3("dirLight.ambient", glm::vec3(0.9f, 0.9f, 0.9f));
+        shader.setVec3("dirLight.diffuse", glm::vec3(0.4f, 0.4f, 0.4f));
+        shader.setVec3("dirLight.specular", glm::vec3(0.5f, 0.5f, 0.5f));
+        // point light 1
+        shader.setVec3("pointLights[0].position", pointLightPositions[0]);
+        shader.setVec3("pointLights[0].ambient", glm::vec3(0.05f, 0.05f, 0.05f));
+        shader.setVec3("pointLights[0].diffuse", glm::vec3(0.8f, 0.8f, 0.8f));
+        shader.setVec3("pointLights[0].specular", glm::vec3(1.0f, 1.0f, 1.0f));
+        shader.setFloat("pointLights[0].constant", 1.0f);
+        shader.setFloat("pointLights[0].linear", 0.09f);
+        shader.setFloat("pointLights[0].quadratic", 0.032f);
+        // point light 2
+        shader.setVec3("pointLights[1].position", pointLightPositions[1]);
+        shader.setVec3("pointLights[1].ambient", glm::vec3(0.05f, 0.05f, 0.05f));
+        shader.setVec3("pointLights[1].diffuse", glm::vec3(0.8f, 0.8f, 0.8f));
+        shader.setVec3("pointLights[1].specular", glm::vec3(1.0f, 1.0f, 1.0f));
+        shader.setFloat("pointLights[1].constant", 1.0f);
+        shader.setFloat("pointLights[1].linear", 0.09f);
+        shader.setFloat("pointLights[1].quadratic", 0.032f);
+        // point light 3
+        shader.setVec3("pointLights[2].position", pointLightPositions[2]);
+        shader.setVec3("pointLights[2].ambient", glm::vec3(0.05f, 0.05f, 0.05f));
+        shader.setVec3("pointLights[2].diffuse", glm::vec3(0.8f, 0.8f, 0.8f));
+        shader.setVec3("pointLights[2].specular", glm::vec3(1.0f, 1.0f, 1.0f));
+        shader.setFloat("pointLights[2].constant", 1.0f);
+        shader.setFloat("pointLights[2].linear", 0.09f);
+        shader.setFloat("pointLights[2].quadratic", 0.032f);
+        // point light 4
+        shader.setVec3("pointLights[3].position", pointLightPositions[3]);
+        shader.setVec3("pointLights[3].ambient", glm::vec3(0.05f, 0.05f, 0.05f));
+        shader.setVec3("pointLights[3].diffuse", glm::vec3(0.8f, 0.8f, 0.8f));
+        shader.setVec3("pointLights[3].specular", glm::vec3(1.0f, 1.0f, 1.0f));
+        shader.setFloat("pointLights[3].constant", 1.0f);
+        shader.setFloat("pointLights[3].linear", 0.09f);
+        shader.setFloat("pointLights[3].quadratic", 0.032f);
+        // spotLight
+        shader.setVec3("spotLight.position", camera.Position);
+        shader.setVec3("spotLight.direction", camera.Front);
+        shader.setVec3("spotLight.ambient", glm::vec3(0.0f, 0.0f, 0.0f));
+        shader.setVec3("spotLight.diffuse", glm::vec3(1.0f, 1.0f, 1.0f));
+        shader.setVec3("spotLight.specular", glm::vec3(1.0f, 1.0f, 1.0f));
+        shader.setFloat("spotLight.constant", 1.0f);
+        shader.setFloat("spotLight.linear", 0.09f);
+        shader.setFloat("spotLight.quadratic", 0.032f);
+        shader.setFloat("spotLight.cutOff", glm::cos(glm::radians(12.5f)));
+        shader.setFloat("spotLight.outerCutOff", glm::cos(glm::radians(15.0f)));
+    shader.use();
+    shader.setInt("isLightSource",1);
+    shader.setVec3("viewPos",camera.Position); 
+    // lightCube->SetTranformPosition(lightPos);
+    // lightCube->SetScale(glm::vec3(0.2f));
+    // lightCube->Draw(shader);
+    shader.setInt("isLightSource",0);
+}  
 
  void Game::UpdateEnding(float dt){
     if(Input::IsBecomeBlockJustPressed()){

@@ -1,26 +1,41 @@
 #pragma once
 #include <vector>
 #include <memory>
+#include <variant>
 #include <glm/glm.hpp>
 #include "Shapes/Cube.h"
 #include "Shapes/Plane.h"
 #include "Entity/Goal.h"
 #include "Collision/CollisionMesh.h"
 #include "Entity/Object.h"
+#include <nlohmann/json.hpp>
 #include <fstream>
 #include <sstream>
 #include <iostream>
 class Shader;
 class Object;
-
+using json = nlohmann::json;
+using ordered_json = nlohmann::ordered_json;
 // 配置済みブロック1個分の情報(位置、種類、サイズ、Objectの実体をまとめて保持)
+struct NormalBlockData{
+    int groupID;
+};
+struct CombinationBlockData{
+    std::vector<int> groupIDs;
+};
+
+using ObjectSpecificData =
+    std::variant<std::monostate,NormalBlockData,CombinationBlockData>;
+
 struct PlacedBlock {
-    glm::vec3 position;
     std::string objectType;
+    glm::vec3 position;
     glm::vec3 objectSize;
     std::unique_ptr<Object> object;
     bool isShown;
+    ObjectSpecificData specificData;
 };
+
 
 struct BlockTextures
 {
@@ -37,7 +52,8 @@ class BlockWorld
 {
 public:
     explicit BlockWorld(CollisionMesh& collisionMesh, float cubeSize = 1.0f);
-
+    //ファイルからステージ情報を読み込む
+    bool LoadCubeStateFromFile(const std::string& filepath);
     void SetBlockTextures(const BlockTextures& textures);
     // worldPosにオブジェクトを配置する（objectTypeとsizeで種類とサイズを指定）
     // @param worldPos ワールド座標
@@ -71,23 +87,19 @@ public:
     bool SaveToFile(const std::string& filepath,const std::string& filename) const;
     //キューブのサイズを取得
     float Getcubesize() {return cubeSize;};
-    //オブジェクトをセットする
-
-
-    glm::vec3 parseLine (const std::string& line, std::size_t lineNumber) const;
-    std::vector<glm::vec3> readCoordinatesFromFile(const std::string& filepath) const;
     
     // 拡張フォーマット: "x,y,z,objectType,size" をパースする
     struct ParsedBlockData {
-        glm::vec3 position;
         std::string objectType;
+        glm::vec3 position;
         glm::vec3 objectSize;
         bool isShown = true;
+        ObjectSpecificData specificData;
     };
     ParsedBlockData parseBlockLine(const std::string& line, std::size_t lineNumber) const;
     std::vector<ParsedBlockData> readBlockDataFromFile(const std::string& filepath) const;
 
-    bool LoadCubeStateFromFile(const std::string& filepath);
+
     //入力AABBにあたっている全てのオブジェクトを取得
     std::vector<PlacedBlock*> GetOverlappingBlocks(const AABB& playerAABB);
 private:

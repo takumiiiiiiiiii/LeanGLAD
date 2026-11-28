@@ -30,8 +30,8 @@ private:
     GLuint EBO;
     GLuint textureID = 0;
     AABB aabb;
-
     uint32_t cubeId;                       // このCubeの一意なID
+    uint32_t groupId;
     float size = 0;
     std::vector<glm::vec3> localPositions; // 衝突判定用:positionのみ
     std::vector<glm::vec3> normals;

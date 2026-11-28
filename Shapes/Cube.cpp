@@ -11,8 +11,6 @@ Cube::Cube(float input_size, GLuint textureID)
    CubeInit(input_size);
 }
 
-
-
 Cube::~Cube()
 {
     glDeleteVertexArrays(1, &VAO);
@@ -30,6 +28,7 @@ void Cube::Draw(Shader& shader)
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, 36);
     glBindVertexArray(0);
+    
 }
 
 void Cube::SetTexture(GLuint textureID)
@@ -46,54 +45,48 @@ void Cube::CubeInit(float input_size){
     // Position(x,y,z)      Normal(x,y,z)      TexCoord(u,v)
     float vertices[] = {
         // Position(x,y,z)      Normal(x,y,z)      TexCoord(u,v)
-        //
-      // Front (-Z)
-    -s, -s, -s,  0.0f, 0.0f,-1.0f, 0.0f,0.0f,
-    s, -s, -s,  0.0f, 0.0f,-1.0f, 1.0f,0.0f,
-    s,  s, -s,  0.0f, 0.0f,-1.0f, 1.0f,1.0f,
-    s,  s, -s,  0.0f, 0.0f,-1.0f, 1.0f,1.0f,
-    -s,  s, -s,  0.0f, 0.0f,-1.0f, 0.0f,1.0f,
-    -s, -s, -s,  0.0f, 0.0f,-1.0f, 0.0f,0.0f,
-
-    // Back (+Z)
-    -s, -s,  s,  0.0f, 0.0f, 1.0f, 0.0f,0.0f,
-    s, -s,  s,  0.0f, 0.0f, 1.0f, 1.0f,0.0f,
-    s,  s,  s,  0.0f, 0.0f, 1.0f, 1.0f,1.0f,
-    s,  s,  s,  0.0f, 0.0f, 1.0f, 1.0f,1.0f,
-    -s,  s,  s,  0.0f, 0.0f, 1.0f, 0.0f,1.0f,
-    -s, -s,  s,  0.0f, 0.0f, 1.0f, 0.0f,0.0f,
-
-    // Left (-X)
-    -s,  s,  s, -1.0f, 0.0f, 0.0f, 1.0f,0.0f,
-    -s,  s, -s, -1.0f, 0.0f, 0.0f, 1.0f,1.0f,
-    -s, -s, -s, -1.0f, 0.0f, 0.0f, 0.0f,1.0f,
-    -s, -s, -s, -1.0f, 0.0f, 0.0f, 0.0f,1.0f,
-    -s, -s,  s, -1.0f, 0.0f, 0.0f, 0.0f,0.0f,
-    -s,  s,  s, -1.0f, 0.0f, 0.0f, 1.0f,0.0f,
-
-    // Right (+X)
-    s,  s,  s,  1.0f, 0.0f, 0.0f, 1.0f,0.0f,
-    s,  s, -s,  1.0f, 0.0f, 0.0f, 1.0f,1.0f,
-    s, -s, -s,  1.0f, 0.0f, 0.0f, 0.0f,1.0f,
-    s, -s, -s,  1.0f, 0.0f, 0.0f, 0.0f,1.0f,
-    s, -s,  s,  1.0f, 0.0f, 0.0f, 0.0f,0.0f,
-    s,  s,  s,  1.0f, 0.0f, 0.0f, 1.0f,0.0f,
-
-    // Bottom (-Y)
-    -s, -s, -s,  0.0f,-1.0f, 0.0f, 0.0f,1.0f,
-    s, -s, -s,  0.0f,-1.0f, 0.0f, 1.0f,1.0f,
-    s, -s,  s,  0.0f,-1.0f, 0.0f, 1.0f,0.0f,
-    s, -s,  s,  0.0f,-1.0f, 0.0f, 1.0f,0.0f,
-    -s, -s,  s,  0.0f,-1.0f, 0.0f, 0.0f,0.0f,
-    -s, -s, -s,  0.0f,-1.0f, 0.0f, 0.0f,1.0f,
-
-    // Top (+Y)
-    -s,  s, -s,  0.0f, 1.0f, 0.0f, 0.0f,1.0f,
-    s,  s, -s,  0.0f, 1.0f, 0.0f, 1.0f,1.0f,
-    s,  s,  s,  0.0f, 1.0f, 0.0f, 1.0f,0.0f,
-    s,  s,  s,  0.0f, 1.0f, 0.0f, 1.0f,0.0f,
-    -s,  s,  s,  0.0f, 1.0f, 0.0f, 0.0f,0.0f,
-    -s,  s, -s,  0.0f, 1.0f, 0.0f, 0.0f,1.0f,
+        // Front (-Z)
+        -s, -s, -s,  0.0f, 0.0f,-1.0f, 0.0f,0.0f,
+        s, -s, -s,  0.0f, 0.0f,-1.0f, 1.0f,0.0f,
+        s,  s, -s,  0.0f, 0.0f,-1.0f, 1.0f,1.0f,
+        s,  s, -s,  0.0f, 0.0f,-1.0f, 1.0f,1.0f,
+        -s,  s, -s,  0.0f, 0.0f,-1.0f, 0.0f,1.0f,
+        -s, -s, -s,  0.0f, 0.0f,-1.0f, 0.0f,0.0f,
+        // Back (+Z)
+        -s, -s,  s,  0.0f, 0.0f, 1.0f, 0.0f,0.0f,
+        s, -s,  s,  0.0f, 0.0f, 1.0f, 1.0f,0.0f,
+        s,  s,  s,  0.0f, 0.0f, 1.0f, 1.0f,1.0f,
+        s,  s,  s,  0.0f, 0.0f, 1.0f, 1.0f,1.0f,
+        -s,  s,  s,  0.0f, 0.0f, 1.0f, 0.0f,1.0f,
+        -s, -s,  s,  0.0f, 0.0f, 1.0f, 0.0f,0.0f,
+        // Left (-X)
+        -s,  s,  s, -1.0f, 0.0f, 0.0f, 1.0f,0.0f,
+        -s,  s, -s, -1.0f, 0.0f, 0.0f, 1.0f,1.0f,
+        -s, -s, -s, -1.0f, 0.0f, 0.0f, 0.0f,1.0f,
+        -s, -s, -s, -1.0f, 0.0f, 0.0f, 0.0f,1.0f,
+        -s, -s,  s, -1.0f, 0.0f, 0.0f, 0.0f,0.0f,
+        -s,  s,  s, -1.0f, 0.0f, 0.0f, 1.0f,0.0f,
+        // Right (+X)
+        s,  s,  s,  1.0f, 0.0f, 0.0f, 1.0f,0.0f,
+        s,  s, -s,  1.0f, 0.0f, 0.0f, 1.0f,1.0f,
+        s, -s, -s,  1.0f, 0.0f, 0.0f, 0.0f,1.0f,
+        s, -s, -s,  1.0f, 0.0f, 0.0f, 0.0f,1.0f,
+        s, -s,  s,  1.0f, 0.0f, 0.0f, 0.0f,0.0f,
+        s,  s,  s,  1.0f, 0.0f, 0.0f, 1.0f,0.0f,
+        // Bottom (-Y)
+        -s, -s, -s,  0.0f,-1.0f, 0.0f, 0.0f,1.0f,
+        s, -s, -s,  0.0f,-1.0f, 0.0f, 1.0f,1.0f,
+        s, -s,  s,  0.0f,-1.0f, 0.0f, 1.0f,0.0f,
+        s, -s,  s,  0.0f,-1.0f, 0.0f, 1.0f,0.0f,
+        -s, -s,  s,  0.0f,-1.0f, 0.0f, 0.0f,0.0f,
+        -s, -s, -s,  0.0f,-1.0f, 0.0f, 0.0f,1.0f,
+        // Top (+Y)
+        -s,  s, -s,  0.0f, 1.0f, 0.0f, 0.0f,1.0f,
+        s,  s, -s,  0.0f, 1.0f, 0.0f, 1.0f,1.0f,
+        s,  s,  s,  0.0f, 1.0f, 0.0f, 1.0f,0.0f,
+        s,  s,  s,  0.0f, 1.0f, 0.0f, 1.0f,0.0f,
+        -s,  s,  s,  0.0f, 1.0f, 0.0f, 0.0f,0.0f,
+        -s,  s, -s,  0.0f, 1.0f, 0.0f, 0.0f,1.0f,
     };
 
     // 衝突判定用にpositionだけ抜き出して保持(描画用配列とは別物)
