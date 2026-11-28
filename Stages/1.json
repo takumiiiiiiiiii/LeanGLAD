@@ -4754,6 +4754,51 @@
             ],
             "isShown": true,
             "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -12.5,
+                1.5,
+                11.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -12.5,
+                1.5,
+                10.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
+        },
+        {
+            "type": "Wall",
+            "position": [
+                -12.5,
+                1.5,
+                9.5
+            ],
+            "size": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "isShown": true,
+            "properties": {}
         }
     ]
 }
