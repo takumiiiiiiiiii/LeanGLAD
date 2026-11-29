@@ -38,6 +38,9 @@ if(APPLE)
 elseif(WIN32)
     add_subdirectory(external/glfw/glfw-3.4)
     find_package(OpenCV REQUIRED)
+    find_package(Freetype REQUIRED)
+    find_package(assimp CONFIG REQUIRED)
+    find_package(nlohmann_json CONFIG REQUIRED)
 endif()
 if(APPLE)
     find_package(OpenAL CONFIG QUIET
@@ -95,7 +98,7 @@ add_executable(OpenGLTest
     PlayerBlockSelect.cpp
     "${SHAPES_DIR}/DefaultCubeBehavior.cpp"
     "${SHAPES_DIR}/CubeBehavior.h"
-    
+    Shapes/CubeGroup.cpp
 )
 if(APPLE AND OpenAL_CONFIG)
     target_compile_definitions(OpenGLTest PRIVATE LEANGLAD_OPENAL_SOFT)
@@ -103,6 +106,7 @@ endif()
 target_include_directories(OpenGLTest PRIVATE
     external/glfw/glfw-3.4/include
     external/glad/include
+    ${CMAKE_SOURCE_DIR}
     ${SHAPES_DIR}
     ${IMGUI_DIR}
     ${IMGUI_DIR}/backends
@@ -121,9 +125,12 @@ if(APPLE)
     )
 elseif(WIN32)
     target_link_libraries(OpenGLTest PRIVATE
+        nlohmann_json::nlohmann_json
         glfw
         ${OpenCV_LIBS}
         OpenAL::OpenAL
+        Freetype::Freetype
+        assimp::assimp
         opengl32
     )
 endif()

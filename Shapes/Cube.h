@@ -26,7 +26,7 @@ public:
     void RegisterCollision(CollisionMesh& collision) const;
     void RegisterCollisionAndStoreIndices(CollisionMesh& collision);
     void SetScale(glm::vec3 scale);
-    void SetTranformPosition(glm::vec3 transformPosition);
+    void SetTransformPosition(glm::vec3 transformPosition);
     glm::vec3 GetScale();
 private:
     GLuint VAO;

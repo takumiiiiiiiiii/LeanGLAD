@@ -16,7 +16,7 @@ bool CharTexture::Init(){
     }
 
     FT_Face face;
-    if (FT_New_Face(ft, "/Users/x23029xx/Documents/GitHub/LeanGLAD/fonts/DotGothic16-Regular.ttf", 0, &face))
+    if (FT_New_Face(ft, "../fonts/DotGothic16-Regular.ttf", 0, &face))
     {
         std::cout << "ERROR::FREETYPE: Failed to load font" << std::endl;  
         return false;

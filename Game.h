@@ -25,6 +25,7 @@
 #include "AudioManager.h"
 #include "CharTexture.h"
 #include <memory>
+#include "Shapes/CubeGroup.h"
 void mouse_callback(GLFWwindow* window, double xpos, double ypos);
 void scroll_callback(GLFWwindow* window, double xpos, double ypos);
 
@@ -79,6 +80,7 @@ class Game{
     std::unique_ptr<Texture> whiteTexture;
     std::unique_ptr<Texture> blackTexture;
     std::unique_ptr<Texture> specularMapTexture;
+
 
     
 

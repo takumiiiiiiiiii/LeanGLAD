@@ -16,7 +16,7 @@ void StageSelecter::detectStages(const std::string& folderPath) {
         if (fs::exists(filePath)) {
             maxStageIndex = i;
             stageCubes.push_back(std::make_unique<Cube>());
-            stageCubes.back()->SetTranformPosition(
+            stageCubes.back()->SetTransformPosition(
             {static_cast<float>(i) * -2.0f, 0.0f, 0.0f});
         } else {
             break; // 番号が連続しなくなったら終了

@@ -422,7 +422,7 @@ std::vector<BlockWorld::ParsedBlockData> BlockWorld::readBlockDataFromFile(const
         auto cube = std::make_unique<Cube>(
             1.0, textures.cube);
 
-        cube->SetTranformPosition(worldPos);
+        cube->SetTransformPosition(worldPos);
         cube->GetTransform().SetScale(objectSize);
         cube->RegisterCollisionAndStoreIndices(collisionMesh);
         
@@ -433,7 +433,7 @@ std::vector<BlockWorld::ParsedBlockData> BlockWorld::readBlockDataFromFile(const
         auto wall = std::make_unique<Cube>(
             1.0, textures.wall);
 
-        wall->SetTranformPosition(worldPos);
+        wall->SetTransformPosition(worldPos);
         wall->GetTransform().SetScale(objectSize);
         wall->RegisterCollisionAndStoreIndices(collisionMesh);
 

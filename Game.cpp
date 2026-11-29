@@ -80,16 +80,19 @@ Game::Game()
 
 void Game::Initialize()
 {
+
+
+
     //フラグ初期化
     isPose = false;
     isGoal = false;
     isGoalPrev = false;
     //seの読み込み
-    audioManager.loadSE("Jump","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/jump.wav");
-    audioManager.loadSE("Select","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/select.wav");
-    audioManager.loadSE("Big","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/big.wav");
-    audioManager.loadSE("Small","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/small.wav");
-    audioManager.loadSE("Clear","/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/stageClear.wav");
+    audioManager.loadSE("Jump","../Sounds/jump.wav");
+    audioManager.loadSE("Select","../Sounds/select.wav");
+    audioManager.loadSE("Big","../Sounds/big.wav");
+    audioManager.loadSE("Small","../Sounds/small.wav");
+    audioManager.loadSE("Clear","../Sounds/stageClear.wav");
     videoTexture.load("../PlayVideo.mov");
     //ビデオの読み込み
     videoTexture.setFlipVertical(true);   // 上下反転(
@@ -145,7 +148,7 @@ void Game::Initialize()
     glBindTexture(GL_TEXTURE_2D, specularMapTexture->GetID()); 
 
     //ステージセレクター
-    stageSelector.detectStages("/Users/x23029xx/Documents/GitHub/LeanGLAD/Stages");
+    stageSelector.detectStages("../Stages");
     stageSelector.SetCubesTexture(cubeTexture->GetID());
 
     //BGM
@@ -169,7 +172,7 @@ void Game::Update(float dt){
         }
         if (state == GameState::Ending) {
             audioManager.stopBGM();
-            audioManager.playBGM("/Users/x23029xx/Documents/GitHub/LeanGLAD/Sounds/thankYou.wav");
+            audioManager.playBGM("../Sounds/thankYou.wav");
             irisTransition.Stop();
             irisTransition.Start(true,1);
         }
@@ -533,6 +536,7 @@ void Game::UpdatePlaying(float dt){
         }
     }
     blockWorld.DrawAll(shader,dt);
+
     if(isBlocksSlect) ShowCursol(selectPlacedBlock);
     //描画
     if (isBlocksSlect && selectPlacedBlock) {
@@ -790,7 +794,7 @@ void Game::ShowCursol(PlacedBlock* currentSelectBlock){
         if(abs(verticesTop[i+2])==1){
             showSize.x = currentSelectBlockSize.x+cursolSize;
         }
-        LeftCursol.SetTranformPosition(showPos);
+        LeftCursol.SetTransformPosition(showPos);
         LeftCursol.SetScale(showSize);
         LeftCursol.Draw(shader);
     }
@@ -817,7 +821,7 @@ void Game::ShowCursol(PlacedBlock* currentSelectBlock){
         if(abs(verticesDown[i+2])==1){
             showSize.x = currentSelectBlockSize.x+cursolSize;
         }
-        LeftCursol.SetTranformPosition(showPos);
+        LeftCursol.SetTransformPosition(showPos);
         LeftCursol.SetScale(showSize);
         LeftCursol.Draw(shader);
     }
@@ -840,7 +844,7 @@ void Game::ShowCursol(PlacedBlock* currentSelectBlock){
         glm::vec3 showSize = glm::vec3(cursolSize);
         //表示方向と垂直の方向のサイズは下のブロックのまま
         showSize.y = currentSelectBlockSize.y+cursolSize;
-        LeftCursol.SetTranformPosition(showPos);
+        LeftCursol.SetTransformPosition(showPos);
         LeftCursol.SetScale(showSize);
         LeftCursol.Draw(shader);
     }

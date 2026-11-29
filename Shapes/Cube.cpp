@@ -137,7 +137,7 @@ void Cube::CubeInit(float input_size){
     glBindVertexArray(0);
 }
 
-void Cube::SetTranformPosition(glm::vec3 position){
+void Cube::SetTransformPosition(glm::vec3 position){
     this->transform.SetPosition(position);
 }
 void Cube::SetScale(glm::vec3 scale) {
@@ -146,7 +146,7 @@ void Cube::SetScale(glm::vec3 scale) {
 glm::vec3 Cube::GetScale(){
     return transform.GetScale();
 }
-
+// Behaviorの設定
 void Cube::SetBehavior(std::unique_ptr<CubeBehavior> newBehavior)
 {
     behavior = std::move(newBehavior);
@@ -177,7 +177,7 @@ void Cube::RegisterCollision(CollisionMesh& collision) const
         );
     }
 }
-
+// CollisionMeshに三角形を登録し、Cube IDを付与する
 void Cube::RegisterCollisionAndStoreIndices(CollisionMesh& collision)
 {
     glm::mat4 model = transform.GetModelMatrix();
@@ -188,9 +188,12 @@ void Cube::RegisterCollisionAndStoreIndices(CollisionMesh& collision)
     for (const auto& p : localPositions) {
         worldPositions.push_back(glm::vec3(model * glm::vec4(p, 1.0f)));
     }
-
+    std::cout << transform.GetPosition().x ;
+    std::cout << transform.GetPosition().y ;
+    std::cout << transform.GetPosition().z << std::endl;
     // indicesを3つずつ読んで三角形として登録し、Cube IDを付与
     for (size_t i = 0; i + 2 < localPositions.size(); i += 3) {
+
         collision.addTriangleWithCubeId(
             worldPositions[i],
             worldPositions[i+1],

@@ -8,7 +8,7 @@
 Player::Player(CollisionMesh& groundCollision,BlockWorld& BlockWorld,const Transform& initialTransform, glm::vec3 size)
     : Object(initialTransform),
     cube(1.0f),
-    eyeModel("/Users/x23029xx/Documents/GitHub/LeanGLAD/EyeBall.fbx"),
+    eyeModel("../EyeBall.fbx"),
     cubeModeSize(size),
     normalSize(size - glm::vec3(kPlayerNormalSizeReduction)),
       moveSpeed(6.0f),
@@ -36,7 +36,7 @@ void Player::Draw(Shader& shader, const glm::vec3& eyeAnchor, float deltaTime)
     glm::vec3 PlayerPosition = this->transform.GetPosition();
     shader.setMat4("model", transform.GetModelMatrix());
 
-    cube.SetTranformPosition(this->transform.GetPosition());
+    cube.SetTransformPosition(this->transform.GetPosition());
         
     cube.Draw(shader);
 

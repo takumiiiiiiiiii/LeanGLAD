@@ -23,7 +23,7 @@ void Goal::setTexture(GLuint input_textureID){
 
 void Goal::Draw(Shader& shader)
 {
-    cube.SetTranformPosition(transform.GetPosition());
+    cube.SetTransformPosition(transform.GetPosition());
     cube.Draw(shader);
 }
 
