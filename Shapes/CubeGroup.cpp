@@ -8,7 +8,7 @@
 
 Cube& CubeGroup::AddCube(
     std::unique_ptr<Cube> cube,
-    glm::ivec3 gridPosition
+    glm::vec3 gridPosition
 )
 {
     if (!cube)

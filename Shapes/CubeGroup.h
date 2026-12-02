@@ -23,7 +23,7 @@ public:
     // Cube追加
     Cube& AddCube(
         std::unique_ptr<Cube> cube,
-        glm::ivec3 gridPosition
+        glm::vec3 gridPosition
     );
 
     // Cube削除
@@ -46,7 +46,7 @@ private:
         std::unique_ptr<Cube> cube;
 
         // CubeGroup内のグリッド座標
-        glm::ivec3 gridPosition;
+        glm::vec3 gridPosition;
 
         // AddCube時のCubeのローカル拡縮
         glm::vec3 localScale{ 1.0f };
