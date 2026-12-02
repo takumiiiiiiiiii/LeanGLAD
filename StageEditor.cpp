@@ -20,13 +20,14 @@ void StageEditor::UpdateEditor(float dt) {
     }
     if(editorStates[currentStateIndex]==std::string("Select")){
          if (selectBlock != nullptr) {
-            glm::vec3 selectObjPos =  selectBlock->object->GetTransform().GetPosition();
-            glm::vec3 selectObjsize = selectBlock->object->GetTransform().GetScale();
+            glm::vec3 selectObjPos = selectBlock->transform.GetPosition();
+            glm::vec3 selectObjsize = selectBlock->transform.GetScale();
             ImGui::InputFloat3("Position", &selectObjPos.x);
             ImGui::InputFloat3("Scale", &selectObjsize.x);
             if(selectBlock!=nullptr){
-                selectBlock->object->GetTransform().SetPosition(selectObjPos);
-                selectBlock->object->GetTransform().SetScale(selectObjsize);
+                selectBlock->transform.SetPosition(selectObjPos);
+                selectBlock->transform.SetScale(selectObjsize);
+                selectBlock->object->GetTransform() = selectBlock->transform;
             }
             auto& specificData = selectBlock->specificData;
 
@@ -115,8 +116,10 @@ void StageEditor::PlaceBlockByMouse(CollisionMesh& collisionmesh, BlockWorld& bl
     cross = GetClickedWorldPosInformation(collisionmesh,view,projection);
     if(cross.ishit){
         glm::vec3 placePos = cross.hitPos + cross.normal * 0.5f;
-        // PlaceObject(hitPos); // ここで実際にオブジェクトを生成・配置する
-        blockWorld.PlaceBlock(placePos, objectTypes[currentTypeIndex], value,true); // ここで実際にオブジェクトを生成・配置する
+        Transform transform;
+        transform.SetPosition(placePos);
+        transform.SetScale(value);
+        blockWorld.PlaceBlock(objectTypes[currentTypeIndex], transform, true);
     }
     
 }
@@ -137,7 +140,8 @@ void StageEditor::SelectBlockByMouse(CollisionMesh& collisionmesh, BlockWorld& b
         selectBlock = blockWorld.GetBlockSelected(cross.hitPos);
         if(selectBlock!=nullptr){
             std::cout<<"select"<<std::endl;
-            // selectBlock->object->GetTransform().SetPosition(selectBlock->position);
+            // selectBlock->object->GetTransform().SetPosition(
+            //     selectBlock->transform.GetPosition());
         }else{
             std::cout<<"cantselect"<<std::endl;
         }

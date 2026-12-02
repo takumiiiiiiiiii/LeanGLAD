@@ -3,6 +3,7 @@
 #include <memory>
 #include <variant>
 #include <glm/glm.hpp>
+#include "Entity/Transform.h"
 #include "Shapes/Cube.h"
 #include "Shapes/Plane.h"
 #include "Entity/Goal.h"
@@ -16,7 +17,7 @@ class Shader;
 class Object;
 using json = nlohmann::json;
 using ordered_json = nlohmann::ordered_json;
-// 配置済みブロック1個分の情報(位置、種類、サイズ、Objectの実体をまとめて保持)
+// 配置済みブロック1個分の情報(Transform、種類、Objectの実体をまとめて保持)
 struct NormalBlockData{
     int groupID;
 };
@@ -27,13 +28,18 @@ struct CombinationBlockData{
 using ObjectSpecificData =
     std::variant<std::monostate,NormalBlockData,CombinationBlockData>;
 
+struct ParsedCubeData {
+    glm::vec3 position;
+    glm::vec3 size;
+    bool isShown = true;
+};
 struct PlacedBlock {
     std::string objectType;
-    glm::vec3 position;
-    glm::vec3 objectSize;
+    Transform transform;
     std::unique_ptr<Object> object;
     bool isShown;
     ObjectSpecificData specificData;
+    std::vector<ParsedCubeData> children;
 };
 
 
@@ -55,15 +61,13 @@ public:
     //ファイルからステージ情報を読み込む
     bool LoadCubeStateFromFile(const std::string& filepath);
     void SetBlockTextures(const BlockTextures& textures);
-    // worldPosにオブジェクトを配置する（objectTypeとsizeで種類とサイズを指定）
-    // @param worldPos ワールド座標
+    // Transformで指定した位置・回転・スケールでオブジェクトを配置する
     // @param objectType オブジェクト種類（"Cube"、"Plane"など）
-    // @param objectSize オブジェクトのサイズ（デフォルト: 1.0f）
+    // @param transform オブジェクトの位置・回転・スケール
     // @param isShown 描画するかどうかのフラグ（デフォルト: true）
     PlacedBlock*  PlaceBlock(
-        const glm::vec3& worldPos,
         const std::string& objectType = "Cube",
-        const glm::vec3& objectSize = {1.0,1.0,1.0},
+        const Transform& transform = Transform(),
         bool isShown = true
     );
 
@@ -91,8 +95,7 @@ public:
     // 拡張フォーマット: "x,y,z,objectType,size" をパースする
     struct ParsedBlockData {
         std::string objectType;
-        glm::vec3 position;
-        glm::vec3 objectSize;
+        Transform transform;
         bool isShown = true;
         ObjectSpecificData specificData;
     };
@@ -103,8 +106,10 @@ public:
     //入力AABBにあたっている全てのオブジェクトを取得
     std::vector<PlacedBlock*> GetOverlappingBlocks(const AABB& playerAABB);
 private:
-    PlacedBlock*  SetObj(const glm::vec3& worldPos,const std::string& objectType,const glm::vec3& objectSize,bool isShown);
+    PlacedBlock*  SetObj(const std::string& objectType,const Transform& transform,bool isShown);
     bool IsOccupied(const glm::vec3& worldPos) const;
+    //子オブジェクトを登録する
+    void RegisterChildObject(const std::vector<ParsedCubeData>& childData);
     //ファイルの処理
     CollisionMesh& collisionMesh;
     float cubeSize;

@@ -20,9 +20,8 @@ bool BlockWorld::LoadCubeStateFromFile(const std::string& filepath)
 
         for (const auto& blockData : blockDataList) {
             PlacedBlock* block = SetObj(
-                blockData.position,
                 blockData.objectType,
-                blockData.objectSize,
+                blockData.transform,
                 blockData.isShown);
             block->specificData = blockData.specificData;
         }
@@ -159,7 +158,7 @@ bool BlockWorld::IsOccupied(const glm::vec3& worldPos) const
     const float epsilon = cubeSize * 0.1f;
     for (const auto& block : blocks)
     {
-        if (glm::distance(block.position, worldPos) < epsilon)
+        if (glm::distance(block.transform.GetPosition(), worldPos) < epsilon)
             return true;
     }
     return false;
@@ -168,17 +167,19 @@ bool BlockWorld::IsOccupied(const glm::vec3& worldPos) const
 // ...existing code...
 
  PlacedBlock*  BlockWorld::PlaceBlock(
-    const glm::vec3& worldPos,
     const std::string& objectType,
-    const glm::vec3& objectSize,
+    const Transform& transform,
     bool isShown)
 {
-    glm::vec3 snapped = SnapToGrid(worldPos,objectSize);
+    Transform placedTransform = transform;
+    const glm::vec3 snappedPosition = SnapToGrid(
+        transform.GetPosition(), transform.GetScale());
 
-    if (IsOccupied(snapped))
+    if (IsOccupied(snappedPosition))
         return nullptr;
 
-    return SetObj(snapped,objectType,objectSize,isShown);
+    placedTransform.SetPosition(snappedPosition);
+    return SetObj(objectType, placedTransform, isShown);
 
 }
 
@@ -203,30 +204,41 @@ bool BlockWorld::SaveToFile(const std::string& filepath,const std::string& filen
         for (const auto& p : blocks)
         {
 
-            const glm::vec3 objPos =
-                p.object->GetTransform().GetPosition();
-            const glm::vec3 objSize =
-                p.object->GetTransform().GetScale();
+            const glm::vec3 objPos = p.transform.GetPosition();
+            const glm::vec3 objRot = p.transform.GetRotation();
+            const glm::vec3 objSize = p.transform.GetScale();
+
             ordered_json objJson;
             objJson["type"] = p.objectType;
             objJson["position"] = {objPos.x, objPos.y, objPos.z};
+            objJson["rotation"] = {objRot.x, objRot.y, objRot.z};
             objJson["size"] = {objSize.x, objSize.y, objSize.z};
             objJson["isShown"] = p.isShown;
             objJson["properties"] = ordered_json::object();
+            //子オブジェクト
+            // objJson["children"] = json::array();
+            // for(const auto& child : p.children){
+            //     ordered_json childJson;
+            //     childJson["position"] = {child.position.x, child.position.y, child.position.z};
+            //     childJson["size"] = {child.size.x, child.size.y, child.size.z};
+            //     childJson["isShown"] = child.isShown;
+            //     objJson["children"].push_back(childJson);
+            // }
             if (const auto* normalData =
-                    std::get_if<NormalBlockData>(&p.specificData)) {
+                std::get_if<NormalBlockData>(&p.specificData)) {
                 objJson["properties"]["specificData"] = {
                     {"type", "NormalBlockData"},
                     {"groupID", normalData->groupID}
                 };
             } else if (const auto* combinationData =
-                           std::get_if<CombinationBlockData>(&p.specificData)) {
+                std::get_if<CombinationBlockData>(&p.specificData)) {
                 objJson["properties"]["specificData"] = {
                     {"type", "CombinationBlockData"},
                     {"groupIDs", combinationData->groupIDs}
                 };
             }
             jsonData["objects"].push_back(objJson);
+
         }
         ofs << jsonData.dump(4) << "\n";
         ofs.close();
@@ -310,8 +322,10 @@ BlockWorld::ParsedBlockData BlockWorld::parseBlockLine(const std::string& line, 
         } else {
             throw std::invalid_argument("isShown は true/false または 1/0 で指定してください");
         }
-        
-        return ParsedBlockData{ objectType,glm::vec3{x, y, z},glm::vec3{sizeX,sizeY,sizeZ}, isShown };
+        Transform transform;
+        transform.SetPosition(glm::vec3{x, y, z});
+        transform.SetScale(glm::vec3{sizeX, sizeY, sizeZ});
+        return ParsedBlockData{ objectType, transform, isShown };
     }
     catch (const std::invalid_argument& e) {
         throw std::runtime_error(
@@ -339,22 +353,35 @@ std::vector<BlockWorld::ParsedBlockData> BlockWorld::readBlockDataFromFile(const
     // オブジェクトを順番に読み込む
     for (const auto& obj : data["objects"])
     {
+        // typeを取得
         std::string type = obj.at("type").get<std::string>();
-
-        glm::vec3 position(
+        //transformのposition,rotation,scaleを取得
+        const glm::vec3 position(
             obj["position"][0].get<float>(),
             obj["position"][1].get<float>(),
             obj["position"][2].get<float>()
         );
 
-        glm::vec3 size(
+        const glm::vec3 size(
             obj["size"][0].get<float>(),
             obj["size"][1].get<float>(),
             obj["size"][2].get<float>()
         );
+        glm::vec3 rotation(0.0f);
+        if (obj.contains("rotation")) {
+            rotation = glm::vec3(
+                obj["rotation"][0].get<float>(),
+                obj["rotation"][1].get<float>(),
+                obj["rotation"][2].get<float>()
+            );
+        }
         bool isShown = obj.at("isShown").get<bool>();
-        blockData.push_back({ type, position, size, isShown });
-
+        Transform transform;
+        transform.SetPosition(position);
+        transform.SetRotation(rotation);
+        transform.SetScale(size);
+        blockData.push_back({ type, transform, isShown });
+        // specificDataの処理
         if (obj.contains("properties") &&
             obj["properties"].is_object() &&
             obj["properties"].contains("specificData")) {
@@ -413,28 +440,21 @@ std::vector<BlockWorld::ParsedBlockData> BlockWorld::readBlockDataFromFile(const
 
 
  PlacedBlock*  BlockWorld::SetObj(
-    const glm::vec3& worldPos,
-    const std::string& objectType,
-    const glm::vec3& objectSize,
-    bool isShown){
+    const std::string& objectType,const Transform& transform,bool isShown){
     std::unique_ptr<Object> newObject;
+
     if (objectType == "Cube") {
         auto cube = std::make_unique<Cube>(
             1.0, textures.cube);
-
-        cube->SetTransformPosition(worldPos);
-        cube->GetTransform().SetScale(objectSize);
+        cube->GetTransform() = transform;
         cube->RegisterCollisionAndStoreIndices(collisionMesh);
-        
         newObject = std::move(cube);
     }
     else if (objectType == "Wall" ||
                 objectType == "wall") {
         auto wall = std::make_unique<Cube>(
             1.0, textures.wall);
-
-        wall->SetTransformPosition(worldPos);
-        wall->GetTransform().SetScale(objectSize);
+        wall->GetTransform() = transform;
         wall->RegisterCollisionAndStoreIndices(collisionMesh);
 
         newObject = std::move(wall);
@@ -442,15 +462,13 @@ std::vector<BlockWorld::ParsedBlockData> BlockWorld::readBlockDataFromFile(const
     else if (objectType == "Plane") {
         auto plane = std::make_unique<Plane>(
             1.0,Transform(),textures.ground);
-        plane->GetTransform().SetPosition(worldPos);
-        plane->GetTransform().SetScale(objectSize);
+        plane->GetTransform() = transform;
         plane->RegisterCollision(collisionMesh);
         newObject = std::move(plane);
     }
     else if(objectType == "Goal"){
         auto GoalObj = std::make_unique<Goal>(1.0, textures.goal); 
-        GoalObj->GetTransform().SetPosition(worldPos);
-        GoalObj->GetTransform().SetScale(objectSize);
+        GoalObj->GetTransform() = transform;
         newObject = std::move(GoalObj);
     }
     else {
@@ -460,8 +478,7 @@ std::vector<BlockWorld::ParsedBlockData> BlockWorld::readBlockDataFromFile(const
 
     blocks.push_back(PlacedBlock{
         objectType,
-        worldPos,
-        objectSize,
+        transform,
         std::move(newObject),
         isShown
     });
@@ -523,3 +540,14 @@ std::vector<PlacedBlock*> BlockWorld::GetOverlappingBlocks(
 
     return hits;
 }
+
+// void RegisterChildObject(const std::vector<ParsedCubeData>& childData,)
+// {
+//     for(const auto& child : childData){
+//         ordered_json childJson;
+//         childJson["position"] = {child.position.x, child.position.y, child.position.z};
+//         childJson["size"] = {child.size.x, child.size.y, child.size.z};
+//         childJson["isShown"] = child.isShown;
+//         objJson["children"].push_back(childJson);
+//     }
+// }

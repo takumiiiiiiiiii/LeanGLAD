@@ -392,7 +392,9 @@ void Game::UpdatePlaying(float dt){
             player.SetTexture(goalTexture->GetID());
             audioManager.stopBGM();
             audioManager.playSE("Clear");
-            if (selectEndingBlock) player.SetPosition(selectEndingBlock->position);
+            if (selectEndingBlock) {
+                player.SetPosition(selectEndingBlock->transform.GetPosition());
+            }
 
             goalSequencer.After(1,[this]() { goalAnimationStep++;});
 
@@ -425,7 +427,12 @@ void Game::UpdatePlaying(float dt){
             audioManager.playSE("Big");
             blockWorld.DeleteBlockSelected(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale()),"Cube");
             // std::cout << "isBlockSelectPrev" << std::endl;
-            selectPlacedBlock = blockWorld.PlaceBlock(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale()), "Cube", player.getCubemodeScale(), false);
+            Transform placementTransform;
+            placementTransform.SetPosition(blockWorld.SnapToGrid(
+                player.GetPosition(), player.getCubemodeScale()));
+            placementTransform.SetScale(player.getCubemodeScale());
+            selectPlacedBlock = blockWorld.PlaceBlock(
+                "Cube", placementTransform, false);
         }
         //カメラの前方向ベクトルを取得し、y成分を0にして水平移動のみを考慮
         glm::vec3 front = camera.Front;
@@ -445,8 +452,8 @@ void Game::UpdatePlaying(float dt){
 
         glm::vec3 movement(0.0f);
         //選択しているブロック座標
-        glm::vec3 selectBlockPos = selectPlacedBlock->position;
-        glm::vec3 selectBlockSize = selectPlacedBlock->objectSize;
+        glm::vec3 selectBlockPos = selectPlacedBlock->transform.GetPosition();
+        glm::vec3 selectBlockSize = selectPlacedBlock->transform.GetScale();
         glm::vec3 selectBlockSizeHalf = selectBlockSize/2.0f;
         float blockMinSizeHalf = 0.5f;
         float aabbPadding = 0.95;
@@ -463,7 +470,7 @@ void Game::UpdatePlaying(float dt){
 
 
         //ブロックの上か下にブロックがある場合は上下移動を優先する　
-        // glm::vec3 isUpBlock = blockWorld.SnapToGrid(selectPlacedBlock->position+Up*selectPlacedBlock->objectSize,glm::vec3(1.0));
+        // glm::vec3 isUpBlock = blockWorld.SnapToGrid(selectPlacedBlock->transform.GetPosition()+Up*selectPlacedBlock->transform.GetScale(),glm::vec3(1.0));
         // bool isUpBlock =  blockWorld.CheckBlockSelectedAABB()
 
         //ブロックの上か下にブロックがある場合は上下移動を優先する
@@ -505,9 +512,9 @@ void Game::UpdatePlaying(float dt){
             audioManager.playSE("Select");
         }
 
-        camera.Follow(selectPlacedBlock->position,dt);
-        camera.FollowRotateSnap(selectPlacedBlock->position, dt);
-        // camera.FollowRotate(selectPlacedBlock->position, 100.0,dt);
+        camera.Follow(selectPlacedBlock->transform.GetPosition(),dt);
+        camera.FollowRotateSnap(selectPlacedBlock->transform.GetPosition(), dt);
+        // camera.FollowRotate(selectPlacedBlock->transform.GetPosition(), 100.0,dt);
         isBlocksSlectPrev = true;
     }else{
          
@@ -516,11 +523,15 @@ void Game::UpdatePlaying(float dt){
             audioManager.playSE("Small");
             //移動地点のブロックを削除
             blockWorld.DeleteBlockSelected(player.GetPosition(),"Cube");
-            if(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale())!=selectPlacedBlock->position){
-                glm::vec3 selectBlockPos = selectPlacedBlock->position;
-                glm::vec3 selectBlockSize = selectPlacedBlock->objectSize;
-                blockWorld.DeleteBlockSelected(selectPlacedBlock->position,"Cube");
-                blockWorld.PlaceBlock(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale()), "Cube", player.getCubemodeScale(), true);
+            if(blockWorld.SnapToGrid(player.GetPosition(),player.getCubemodeScale())!=selectPlacedBlock->transform.GetPosition()){
+                glm::vec3 selectBlockPos = selectPlacedBlock->transform.GetPosition();
+                glm::vec3 selectBlockSize = selectPlacedBlock->transform.GetScale();
+                blockWorld.DeleteBlockSelected(selectPlacedBlock->transform.GetPosition(),"Cube");
+                Transform placementTransform;
+                placementTransform.SetPosition(blockWorld.SnapToGrid(
+                    player.GetPosition(), player.getCubemodeScale()));
+                placementTransform.SetScale(player.getCubemodeScale());
+                blockWorld.PlaceBlock("Cube", placementTransform, true);
                 player.SetPosition(selectBlockPos); 
                 player.SetScale(selectBlockSize);
             }
@@ -540,7 +551,7 @@ void Game::UpdatePlaying(float dt){
     if(isBlocksSlect) ShowCursol(selectPlacedBlock);
     //描画
     if (isBlocksSlect && selectPlacedBlock) {
-        player.Draw(shader, selectPlacedBlock->position,dt);
+        player.Draw(shader, selectPlacedBlock->transform.GetPosition(),dt);
     } else {
         player.Draw(shader, player.GetPosition(),dt);
     }
@@ -772,9 +783,9 @@ void Game::ShowCursol(PlacedBlock* currentSelectBlock){
     glDisable(GL_DEPTH_TEST);
     
 
-    glm::vec3 currentSelectBlockSize = currentSelectBlock->object->GetTransform().GetScale();
-    glm::vec3 currentSelectBlockSizeHalf = currentSelectBlock->objectSize/2.0f;
-    glm::vec3 currentSelectBlockPosition = currentSelectBlock->position;
+    glm::vec3 currentSelectBlockSize = currentSelectBlock->transform.GetScale();
+    glm::vec3 currentSelectBlockSizeHalf = currentSelectBlockSize/2.0f;
+    glm::vec3 currentSelectBlockPosition = currentSelectBlock->transform.GetPosition();
 
     Cube LeftCursol(1.0,goalTexture->GetID());
     int cnt = 0;
