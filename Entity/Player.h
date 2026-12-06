@@ -75,13 +75,6 @@ private:
     bool isBlock = false;
     //地面関連
 
-    //壁とのコリジョン
-    glm::vec3 ResolveWallCollision(const glm::vec3& currentPos,const glm::vec3& desiredDelta) const;
-   
-    //床とのコリジョン
-    GroundHitInfo CheckGroundCube();
-    //天井とのコリジョン
-    CeilingHitInfo CheckCeilingCube();
 
     bool MoveAxis(int axis, float amount, glm::vec3& center, const glm::vec3& half);
     void MoveWithCollision(const glm::vec3& delta, glm::vec3& center, const glm::vec3& half);
