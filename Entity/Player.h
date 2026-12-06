@@ -83,7 +83,6 @@ private:
     //天井とのコリジョン
     CeilingHitInfo CheckCeilingCube();
 
-    void CollisionAABB(AABB inputAABB,glm::vec3& inputPosition);
     bool MoveAxis(int axis, float amount, glm::vec3& center, const glm::vec3& half);
     void MoveWithCollision(const glm::vec3& delta, glm::vec3& center, const glm::vec3& half);
     CollisionMesh& collisionMesh; // 地面のCollisionMeshへの参照

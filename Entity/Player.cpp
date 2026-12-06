@@ -199,17 +199,12 @@ void Player::UpdatePhysics(float fixcedDeltaTime){
     // glm::vec3 resolved = ResolveWallCollision(curPos,pendingMove);
     MoveWithCollision(pendingMove,curPos,size/2.0f);
 
-    // curPos.x += pendingMove.x;
-    // curPos.z += pendingMove.z;
-    // curPos.y += pendingMove.y;
+
     aabb = MakeAABB(curPos,size/2.0f);
     // CollisionAABB(aabb,curPos);
 
     transform.SetPosition(curPos);
-    
-    //AABB用の判定をアップデート
-    // glm::vec3 centerpos = transform.GetPosition()+glm::vec3(0.0f,size.y/2.0f,0.0f);
-    // aabb.Set(centerpos,cube.GetScale());
+
     //移動差分をリセット
     pendingMove = glm::vec3(0.0f); // 次フレーム用にリセット
     isCourtyarded_prev = ceilingHitInfo.courtyarded;
@@ -334,64 +329,6 @@ void Player::MoveWithCollision(const glm::vec3& delta, glm::vec3& center, const 
     if (MoveAxis(2, delta.z, center, half)) velocity.z = 0.0f;
 }
 
-
-
-void Player::CollisionAABB(AABB inputAABB, glm::vec3& outPosition)
-{
-    auto hitBlocks = blockWorld->GetOverlappingBlocks(inputAABB);
-    groundHitInfo.grounded = false;
-    ceilingHitInfo.courtyarded = false;
-
-    // プレイヤーの半サイズと中心(押し戻しのたびに更新していく)
-    const glm::vec3 half   = (inputAABB.GetMax() - inputAABB.GetMin()) * 0.5f;
-    glm::vec3       center = inputAABB.GetCenter();
-
-    for (PlacedBlock* block : hitBlocks) {
-        AABB blockAABB = block->object->GetAABB();
-        const glm::vec3 bMin    = blockAABB.GetMin();
-        const glm::vec3 bMax    = blockAABB.GetMax();
-        const glm::vec3 bCenter = blockAABB.GetCenter();
-
-        // 前のブロックで押し戻された位置を反映した最新のAABB
-        const glm::vec3 pMin = center - half;
-        const glm::vec3 pMax = center + half;
-
-        // 各軸の重なり量(0以下なら、この軸で離れている=もう当たっていない)
-        const float overlapX = std::min(pMax.x, bMax.x) - std::max(pMin.x, bMin.x);
-        const float overlapY = std::min(pMax.y, bMax.y) - std::max(pMin.y, bMin.y);
-        const float overlapZ = std::min(pMax.z, bMax.z) - std::max(pMin.z, bMin.z);
-        if (overlapX <= 0.0f || overlapY <= 0.0f || overlapZ <= 0.0f) continue;
-
-        // 各軸の押し戻し量(符号つき)。ブロックの中心との位置関係で向きを決める
-        const float pushX = (center.x < bCenter.x) ? -(pMax.x - bMin.x) :  (bMax.x - pMin.x);
-        const float pushY = (center.y < bCenter.y) ? -(pMax.y - bMin.y) :  (bMax.y - pMin.y);
-        const float pushZ = (center.z < bCenter.z) ? -(pMax.z - bMin.z) :  (bMax.z - pMin.z);
-
-        const float ax = std::fabs(pushX);
-        const float ay = std::fabs(pushY);
-        const float az = std::fabs(pushZ);
-
-        // めり込みが最も小さい軸だけで押し戻す
-        if (ay <= ax && ay <= az) {
-            center.y += pushY;
-            if (pushY > 0.0f) {                 // 上に押し出された = 足元に接触
-                groundHitInfo.grounded = true;
-                groundHitInfo.point    = bMax;
-            } else {                            // 下に押し出された = 頭が接触
-                ceilingHitInfo.courtyarded = true;
-                ceilingHitInfo.point       = bMin;
-            }
-        }
-        else if (ax <= az) {
-            center.x += pushX;
-        }
-        else {
-            center.z += pushZ;
-        }
-    }
-
-    outPosition = center;
-}
 
 
 
